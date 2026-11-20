@@ -2,20 +2,66 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --trivago-blue: #007fad;
+    --trivago-blue-dark: #00658a;
+    --trivago-orange: #ea6b00;
+    --trivago-red: #c0192d;
+    --trivago-bg: #f5f6f8;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f5f6f8;
+    color: #1a1a1a;
     overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #0a1128;
+    color: #f1f5f9;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
+}
+
+/* Trivago brand colors */
+.bg-trivago-blue {
+  background-color: #007fad;
+}
+.bg-trivago-blue:hover {
+  background-color: #00658a;
+}
+.text-trivago-blue {
+  color: #007fad;
+}
+.border-trivago-blue {
+  border-color: #007fad;
+}
+.bg-trivago-orange {
+  background-color: #ea6b00;
+}
+.text-trivago-orange {
+  color: #ea6b00;
+}
+.bg-trivago-red {
+  background-color: #c0192d;
+}
+.text-trivago-red {
+  color: #c0192d;
+}
+
+/* Trivago card shadow */
+.trivago-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.trivago-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
 
 /* Custom animations and styling */
@@ -50,7 +96,7 @@
 }
 
 .radar-sweep {
-  background: conic-gradient(from 0deg at 50% 50%, rgba(13, 148, 136, 0.3) 0deg, rgba(13, 148, 136, 0) 60deg, transparent 360deg);
+  background: conic-gradient(from 0deg at 50% 50%, rgba(0, 127, 173, 0.3) 0deg, rgba(0, 127, 173, 0) 60deg, transparent 360deg);
   animation: spin 3s linear infinite;
 }
 

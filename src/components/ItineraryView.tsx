@@ -43,21 +43,21 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* Trip Meta Overview Banner */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-teal-900 via-slate-900 to-cyan-950 text-white shadow-xl border border-teal-800/40 relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#007fad] via-[#0a1128] to-[#0a1128] text-white shadow-xl border border-slate-700/40 relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-[#007fad]/15 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center space-x-2 text-amber-400 text-xs font-black uppercase tracking-wider mb-2">
               <Sparkles className="w-4 h-4" />
-              <span>YatraAI Smart Schedule</span>
+              <span>Yatra Smart Schedule</span>
               <span className="text-white/40">•</span>
               <span>Fit Score: {plan.fitScore}%</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               {plan.title}
             </h2>
-            <p className="text-sm text-teal-100/90 mt-1 max-w-2xl">
+            <p className="text-sm text-sky-100/90 mt-1 max-w-2xl">
               {plan.routeSummary}
             </p>
           </div>
@@ -65,7 +65,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
           {/* Quick Metrics Badges & Route Map Shortcut */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-center">
-              <div className="text-[10px] uppercase font-bold text-teal-300">Total Duration</div>
+              <div className="text-[10px] uppercase font-bold text-sky-300">Total Duration</div>
               <div className="text-lg font-black">{plan.totalDays} Days</div>
             </div>
 
@@ -86,9 +86,9 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
             {onViewRouteOnMap && (
               <button
                 onClick={onViewRouteOnMap}
-                className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-teal-400 to-emerald-400 hover:from-teal-500 hover:to-emerald-500 text-slate-950 font-black text-xs flex items-center space-x-1.5 shadow-lg shadow-teal-500/20 transition-all hover:scale-105"
+                className="px-4 py-2.5 rounded-2xl bg-[#007fad] hover:bg-[#00658a] text-white font-black text-xs flex items-center space-x-1.5 shadow-md transition-all hover:scale-105 active:scale-98"
               >
-                <Route className="w-4 h-4 text-slate-950" />
+                <Route className="w-4 h-4 text-white" />
                 <span>View Full Circuit on Map</span>
               </button>
             )}
@@ -107,7 +107,7 @@ export const ItineraryView: React.FC<ItineraryViewProps> = ({
               className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden transition-all hover:shadow-lg"
             >
               {/* Day Header & Live Weather Strip */}
-              <div className="p-5 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="p-5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center space-x-2.5">
                     <span className="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">

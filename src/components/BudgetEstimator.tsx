@@ -45,7 +45,7 @@ export const BudgetEstimator: React.FC<BudgetEstimatorProps> = ({ plan }) => {
       <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-1">
+            <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#007fad] mb-1">
               <IndianRupee className="w-4 h-4" />
               <span>Full-Stack INR Expense Estimator</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
@@ -148,7 +148,7 @@ export const BudgetEstimator: React.FC<BudgetEstimatorProps> = ({ plan }) => {
 
       {/* Itemized Detail Table */}
       <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
-        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
           <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
             Itemized Expense Breakdown & Live Fuel Rates
           </h3>
@@ -198,7 +198,7 @@ export const BudgetEstimator: React.FC<BudgetEstimatorProps> = ({ plan }) => {
                 </tr>
               ))}
             </tbody>
-            <tfoot className="bg-slate-50 dark:bg-slate-850 font-black border-t-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+            <tfoot className="bg-slate-50 dark:bg-slate-800 font-black border-t-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
               <tr>
                 <td colSpan={4} className="py-4 px-5 text-sm uppercase">
                   Total Estimated Cost (Including 12% Contingency Buffer)

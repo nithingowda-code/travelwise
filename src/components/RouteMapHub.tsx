@@ -154,11 +154,11 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
         zoomControl: false,
       });
 
-      // Default Voyager tiles
-      const tile = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
+      // Default Google Maps tiles
+      const tile = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Maps',
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        maxZoom: 20,
       }).addTo(map);
 
       tileLayerRef.current = tile;
@@ -170,7 +170,7 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     }
   }, []);
 
-  // 5. Update Map Tiles (Street vs Satellite)
+  // 5. Update Map Tiles (Google Maps Street vs Google Maps Satellite / Hybrid)
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -180,15 +180,16 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     }
 
     if (mapType === 'satellite') {
-      tileLayerRef.current = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
-        maxZoom: 18,
+      tileLayerRef.current = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Maps Satellite',
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        maxZoom: 20,
       }).addTo(map);
     } else {
-      tileLayerRef.current = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
+      tileLayerRef.current = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        attribution: '&copy; Google Maps',
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        maxZoom: 20,
       }).addTo(map);
     }
   }, [mapType]);
@@ -343,16 +344,16 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Top Banner with Direct Google Maps Route Button */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-950 text-white border border-teal-800/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#007fad] via-[#0a1128] to-[#0a1128] text-white border border-slate-700/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <div className="flex items-center space-x-2 text-teal-400 text-xs font-black uppercase tracking-wider mb-1">
+          <div className="flex items-center space-x-2 text-sky-300 text-xs font-black uppercase tracking-wider mb-1">
             <Route className="w-4 h-4 text-emerald-400" />
             <span>Interactive Google Maps Route & Circuit Hub</span>
           </div>
           <h2 className="text-2xl font-black tracking-tight">
             All Visited Places & Road Driving Routes
           </h2>
-          <p className="text-xs text-teal-100/80 mt-1 max-w-xl leading-relaxed">
+          <p className="text-xs text-sky-100/90 mt-1 max-w-xl leading-relaxed">
             Every destination is connected with realistic highway routes, turn-by-turn driving hours, road conditions, and 1-tap Google Maps GPS navigation links.
           </p>
         </div>
@@ -363,9 +364,9 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
             href={multiStopGoogleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 hover:from-teal-500 hover:to-emerald-500 text-slate-950 font-black text-xs sm:text-sm flex items-center space-x-2 shadow-lg shadow-teal-500/25 transition-all hover:scale-105"
+            className="px-5 py-3 rounded-2xl bg-[#ea6b00] hover:bg-[#d55f00] text-white font-black text-xs sm:text-sm flex items-center space-x-2 shadow-md transition-all hover:scale-105 active:scale-98"
           >
-            <Compass className="w-4 h-4 text-slate-950" />
+            <Compass className="w-4 h-4 text-white" />
             <span>Open All Stops in Google Maps</span>
             <ExternalLink className="w-3.5 h-3.5 ml-1" />
           </a>
@@ -393,18 +394,18 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
 
           {/* Map Controls */}
           <div className="pointer-events-auto flex items-center space-x-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800">
-            {/* Satellite / Street Switcher */}
+            {/* Google Maps / Satellite Switcher */}
             <button
               onClick={() => setMapType(mapType === 'street' ? 'satellite' : 'street')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all ${
                 mapType === 'satellite'
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-[#007fad] text-white shadow-sm'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
-              title="Toggle High-Resolution Satellite Map"
+              title="Toggle Google Maps Satellite / Street View"
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>{mapType === 'satellite' ? 'Satellite View' : 'Street Map'}</span>
+              <span>{mapType === 'satellite' ? 'Google Satellite' : 'Google Maps'}</span>
             </button>
 
             {/* Toggle Show All Places */}
@@ -524,7 +525,7 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
             return (
               <div 
                 key={day.dayNumber}
-                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850 hover:border-teal-500 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800 hover:border-[#007fad] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="flex items-center space-x-3.5">
                   <div className="w-9 h-9 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-sm">

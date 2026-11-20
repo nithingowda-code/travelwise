@@ -30,7 +30,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({ plan }) => {
       
       {/* Permits Section */}
       <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
-        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">
+        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#007fad] mb-2">
           <FileCheck className="w-4 h-4" />
           <span>Official Permits & Regulatory Clearances</span>
         </div>
@@ -59,7 +59,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({ plan }) => {
                   <div className="text-amber-900/80 dark:text-amber-300/80 text-[11px] mt-0.5">
                     Issuing Authority: {permit.authority}
                   </div>
-                  <div className="text-slate-500 mt-1">
+                  <div className="text-slate-600 dark:text-slate-300 mt-1">
                     Application Guideline: {permit.howToApply}
                   </div>
                 </div>
@@ -76,7 +76,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({ plan }) => {
 
       {/* Packing Checklist */}
       <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md">
-        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">
+        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#007fad] mb-2">
           <CheckSquare className="w-4 h-4" />
           <span>Smart Interactive Packing List</span>
         </div>
@@ -94,18 +94,18 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({ plan }) => {
                 onClick={() => toggleCheck(item)}
                 className={`p-3.5 rounded-2xl border text-left text-xs transition-all flex items-start space-x-3 ${
                   isChecked
-                    ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400 line-through'
-                    : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-teal-500'
+                    ? 'bg-slate-100/60 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 line-through'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-[#007fad] shadow-xs'
                 }`}
               >
                 <div className="mt-0.5 shrink-0">
                   {isChecked ? (
-                    <CheckSquare className="w-4 h-4 text-teal-600" />
+                    <CheckSquare className="w-4 h-4 text-[#007fad]" />
                   ) : (
-                    <Square className="w-4 h-4 text-slate-300 dark:text-slate-600" />
+                    <Square className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                   )}
                 </div>
-                <span className="leading-relaxed">{item}</span>
+                <span className="leading-relaxed font-semibold text-slate-800 dark:text-slate-100">{item}</span>
               </button>
             );
           })}

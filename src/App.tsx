@@ -145,7 +145,7 @@ export function App() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800'} transition-colors duration-200`}>
+    <div className={`min-h-screen ${darkMode ? 'dark bg-[#0a1128] text-slate-100' : 'bg-[#f5f6f8] text-slate-800'} transition-colors duration-200`}>
       
       {/* Navbar Header */}
       <Navbar
@@ -162,8 +162,8 @@ export function App() {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 right-6 z-50 px-4 py-3 rounded-2xl bg-teal-600 text-white font-bold text-xs shadow-2xl flex items-center space-x-2 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+        <div className="fixed top-24 right-6 z-50 px-4 py-3 rounded-2xl bg-[#007fad] text-white font-bold text-xs shadow-2xl flex items-center space-x-2 animate-in fade-in slide-in-from-top-4">
+          <CheckCircle2 className="w-4 h-4 text-sky-200" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -188,41 +188,43 @@ export function App() {
             
             {/* Action Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="flex items-center space-x-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                <Compass className="w-4 h-4 text-teal-600" />
+              <div className="flex items-center space-x-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                <Compass className="w-4 h-4 text-[#007fad]" />
                 <span>Active Journey: {currentPlan.title}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setActiveTab('routes')}
-                  className="px-3.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-500/40 text-teal-800 dark:text-teal-300 text-xs font-bold flex items-center space-x-1.5 hover:bg-teal-100 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 text-[#007fad] dark:text-sky-300 text-xs font-bold flex items-center space-x-1.5 hover:bg-sky-100 transition-colors"
                 >
-                  <Route className="w-3.5 h-3.5 text-teal-600" />
+                  <Route className="w-3.5 h-3.5 text-[#007fad]" />
                   <span>Show Routes & Map</span>
                 </button>
 
                 <button
                   onClick={handlePrint}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-2xs"
+                  title="Print or Save PDF"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>{t.exportTrip}</span>
+                  <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 shrink-0" />
+                  <span>{t?.exportTrip || 'Export / Print PDF'}</span>
                 </button>
 
                 <button
                   onClick={handleShare}
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-2xs"
+                  title="Share Trip Link"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>{t.shareTrip}</span>
+                  <Share2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 shrink-0" />
+                  <span>{t?.shareTrip || 'Share Yatra Plan'}</span>
                 </button>
 
                 <button
                   onClick={() => handleOpenWizardWithState()}
-                  className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center space-x-1.5 transition-colors shadow-sm"
+                  className="px-4 py-1.5 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-extrabold flex items-center space-x-1.5 transition-colors shadow-sm"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>Modify Plan</span>
                 </button>
               </div>
@@ -291,27 +293,50 @@ export function App() {
         coordinates={photoModalData.coordinates}
       />
 
-      {/* Footer */}
-      <footer className="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-10 text-xs text-slate-500 dark:text-slate-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-7 h-7 rounded-xl bg-teal-600 flex items-center justify-center text-white font-black text-xs">
-              Y
+      {/* Trivago Style Footer */}
+      <footer className="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a1128] py-12 text-xs text-slate-500 dark:text-slate-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0052D4] via-[#4364F7] to-[#00c6ff] p-[1.5px] shadow-xs">
+                <div className="w-full h-full rounded-[10px] bg-white dark:bg-[#0a1128] flex items-center justify-center">
+                  <span className="text-xs font-black bg-gradient-to-r from-[#0052D4] to-[#f59e0b] bg-clip-text text-transparent">Y</span>
+                </div>
+              </div>
+              <span className="text-2xl font-black tracking-tight select-none">
+                <span className="bg-gradient-to-r from-[#0052D4] via-[#0084d1] to-[#007fad] bg-clip-text text-transparent">ya</span>
+                <span className="text-[#f59e0b]">t</span>
+                <span className="bg-gradient-to-r from-[#ea580c] to-[#e11d48] bg-clip-text text-transparent">ra</span>
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="font-bold text-slate-700 dark:text-slate-300">
+                India Travel & Stay Meta-Search
+              </span>
             </div>
-            <span className="font-bold text-slate-700 dark:text-slate-300">
-              YatraAI • Expert India Travel Engine
-            </span>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs font-semibold">
+              <a href="#explore" onClick={(e) => { e.preventDefault(); setActiveTab('explore'); }} className="hover:text-[#007fad] transition-colors">Stays & States</a>
+              <a href="#itinerary" onClick={(e) => { e.preventDefault(); setActiveTab('itinerary'); }} className="hover:text-[#007fad] transition-colors">Smart Itinerary</a>
+              <a href="#routes" onClick={(e) => { e.preventDefault(); setActiveTab('routes'); }} className="hover:text-[#007fad] transition-colors">Routes & Maps</a>
+              <a href="#budget" onClick={(e) => { e.preventDefault(); setActiveTab('budget'); }} className="hover:text-[#007fad] transition-colors">Budget Estimator</a>
+              <a href="#checklists" onClick={(e) => { e.preventDefault(); setActiveTab('checklists'); }} className="hover:text-[#007fad] transition-colors">Permits & Clearances</a>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-[11px]">
-            <span>28 States & 8 Union Territories</span>
-            <span>•</span>
-            <span>Real-time Weather & Crowd Analytics</span>
-            <span>•</span>
-            <span>Connected to Google Maps Directions & Satellite Imagery</span>
-            <span>•</span>
-            <span className="text-teal-600 dark:text-teal-400 font-bold">100% Genuine Places & Verified Rates</span>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-[11px]">
+            <div>
+              © 2026 yatra — All rights reserved. Search and compare real travel stays across India.
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <span>28 States & 8 Union Territories</span>
+              <span>•</span>
+              <span>Real-time Weather & Crowd Analytics</span>
+              <span>•</span>
+              <span className="text-[#007fad] font-bold">100% Genuine Places & Rates</span>
+            </div>
           </div>
+
         </div>
       </footer>
 

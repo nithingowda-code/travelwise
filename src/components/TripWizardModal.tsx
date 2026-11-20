@@ -144,26 +144,31 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
       <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
         
         {/* Top Header Bar */}
-        <div className="px-6 py-5 bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-800 text-white flex items-center justify-between">
+        <div className="px-6 py-5 bg-white dark:bg-[#0a1128] border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-              <Sparkles className="w-5 h-5 text-amber-300" />
+            <div className="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 flex items-center justify-center border border-sky-200 dark:border-sky-800">
+              <Sparkles className="w-5 h-5 text-[#007fad]" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-xl font-bold tracking-tight">YatraAI Trip Planner</h2>
-                <span className="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-extrabold uppercase">
+                <span className="text-xl font-black tracking-tight select-none">
+                  <span className="bg-gradient-to-r from-[#0052D4] via-[#0084d1] to-[#007fad] bg-clip-text text-transparent">ya</span>
+                  <span className="text-[#f59e0b]">t</span>
+                  <span className="bg-gradient-to-r from-[#ea580c] to-[#e11d48] bg-clip-text text-transparent">ra</span>
+                </span>
+                <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Trip Planner</span>
+                <span className="text-[10px] bg-[#007fad] text-white px-2 py-0.5 rounded-full font-extrabold uppercase">
                   Step {currentStep} of 4
                 </span>
               </div>
-              <p className="text-xs text-teal-100">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Customizing intelligent itinerary with 60% famous + 40% offbeat ratio
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -172,7 +177,7 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
         {/* Wizard Step Progress Bar */}
         <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 flex">
           <div 
-            className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full transition-all duration-300"
+            className="bg-[#007fad] h-full transition-all duration-300"
             style={{ width: `${(currentStep / 4) * 100}%` }}
           />
         </div>
@@ -650,7 +655,7 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
             <button
               type="button"
               onClick={() => setCurrentStep(currentStep + 1)}
-              className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md shadow-teal-600/20 transition-all hover:scale-102"
+              className="px-6 py-2.5 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-all hover:scale-102"
             >
               <span>Next Step</span>
               <ChevronRight className="w-4 h-4" />
@@ -659,7 +664,7 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
             <button
               type="button"
               onClick={handleFinish}
-              className="px-7 py-3 rounded-2xl bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg shadow-teal-600/30 transition-all hover:scale-105"
+              className="px-7 py-3 rounded-2xl bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-extrabold flex items-center space-x-2 shadow-md transition-all hover:scale-105 active:scale-98"
             >
               <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
               <span>Generate Yatra Itinerary</span>
