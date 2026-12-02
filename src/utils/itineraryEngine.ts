@@ -9,11 +9,85 @@ import {
   StayOption,
   DiningOption
 } from '../types/yatra';
-import { YATRA_DESTINATIONS } from '../data/yatraDestinations';
 import { ALL_INDIA_REGIONS } from '../data/indiaRegions';
+import {
+  buildSynthesizedDestination,
+  getDestinationsForStates,
+} from './destinationResolver';
 
-// Default Fallback Destination if none matched
-const FALLBACK_DESTINATION = YATRA_DESTINATIONS[0];
+function scoreDestination(dest: YatraDestination, prefs: TripWizardPreferences): number {
+  let score = 0;
+
+  // Strong boost if user specifically requested this place in mustVisitText
+  if (prefs.mustVisitText && prefs.mustVisitText.trim()) {
+    const mustTerms = prefs.mustVisitText
+      .toLowerCase()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (
+      mustTerms.some(
+        term =>
+          dest.name.toLowerCase().includes(term) ||
+          dest.cityOrDistrict.toLowerCase().includes(term) ||
+          dest.tags.some(t => t.toLowerCase().includes(term))
+      )
+    ) {
+      score += 100;
+    }
+  }
+
+  // Interest matching
+  if (prefs.interests && prefs.interests.includes(dest.category)) {
+    score += 25;
+  }
+
+  // Crowd preference matching
+  if (prefs.crowdPreference === 'avoid_crowds') {
+    score += Math.max(0, 100 - dest.crowdScore) * 0.2;
+  } else {
+    score += dest.crowdScore * 0.15;
+  }
+
+  return score;
+}
+
+function adaptDiningForFoodPreference(
+  dining: DiningOption,
+  foodPreference: TripWizardPreferences['foodPreference'],
+  city: string
+): DiningOption {
+  if (foodPreference === 'all') return dining;
+  if (foodPreference === 'veg') {
+    return {
+      ...dining,
+      foodType: 'Pure Veg',
+      specialty: dining.foodType === 'Pure Veg' ? dining.specialty : `Pure Vegetarian regional thali & local specialties in ${city}`,
+    };
+  }
+  if (foodPreference === 'jain') {
+    return {
+      ...dining,
+      foodType: 'Jain Available',
+      specialty: `Jain-friendly sattvic meals (no onion/garlic/root veg) in ${city}`,
+    };
+  }
+  if (foodPreference === 'vegan') {
+    return {
+      ...dining,
+      foodType: 'Vegan',
+      specialty: dining.foodType === 'Vegan' ? dining.specialty : `Plant-based / vegan coastal & regional bowls in ${city}`,
+    };
+  }
+  if (foodPreference === 'halal') {
+    return {
+      ...dining,
+      foodType: 'Veg & Non-Veg',
+      specialty: `Halal-certified regional delicacies & grills in ${city}`,
+    };
+  }
+  return dining;
+}
 
 export function generateYatraItinerary(prefs: TripWizardPreferences): GeneratedYatraPlan {
   // 1. Resolve Target States
@@ -22,45 +96,81 @@ export function generateYatraItinerary(prefs: TripWizardPreferences): GeneratedY
     // Curate surprise states based on current month/season
     const currentMonth = new Date().getMonth(); // 0 to 11
     if (currentMonth >= 9 || currentMonth <= 2) {
-      // Winter / Post-monsoon: Rajasthan, Kerala, Karnataka, Goa, Meghalaya
-      targetStateIds = ['rajasthan', 'karnataka', 'kerala'];
+      // Winter / Post-monsoon: Goa, Rajasthan, Kerala
+      targetStateIds = ['goa', 'rajasthan', 'kerala'];
     } else {
       // Summer / Monsoon: Himachal Pradesh, Ladakh, Sikkim
       targetStateIds = ['himachal-pradesh', 'ladakh', 'sikkim'];
     }
   }
 
-  // 2. Filter Candidate Destinations
-  let candidateDestinations = YATRA_DESTINATIONS.filter(d => 
-    targetStateIds.includes(d.stateId)
+  // 2. Get destinations strictly for the user's selected state(s)
+  let candidateDestinations = getDestinationsForStates(targetStateIds);
+
+  // Inject any custom Must-Visit places that aren't already in candidateDestinations
+  if (prefs.mustVisitText && prefs.mustVisitText.trim()) {
+    const primaryRegion = ALL_INDIA_REGIONS.find(r => r.id === targetStateIds[0]);
+    const mustTerms = prefs.mustVisitText
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    mustTerms.forEach((term, idx) => {
+      const termLower = term.toLowerCase();
+      const alreadyExists = candidateDestinations.some(
+        d =>
+          d.name.toLowerCase().includes(termLower) ||
+          d.cityOrDistrict.toLowerCase().includes(termLower)
+      );
+      if (!alreadyExists && primaryRegion) {
+        candidateDestinations.unshift(
+          buildSynthesizedDestination(term, primaryRegion, false, 50 + idx)
+        );
+      }
+    });
+  }
+
+  // Filter out avoided places if user provided them (never leave pool empty)
+  if (prefs.avoidPlacesText && prefs.avoidPlacesText.trim()) {
+    const avoidKeywords = prefs.avoidPlacesText
+      .toLowerCase()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const filtered = candidateDestinations.filter(
+      d =>
+        !avoidKeywords.some(
+          kw =>
+            d.name.toLowerCase().includes(kw) ||
+            d.cityOrDistrict.toLowerCase().includes(kw)
+        )
+    );
+    if (filtered.length > 0) {
+      candidateDestinations = filtered;
+    }
+  }
+
+  // Fallback safety: if an unknown stateId was passed, still resolve first region cleanly
+  if (candidateDestinations.length === 0) {
+    candidateDestinations = getDestinationsForStates([ALL_INDIA_REGIONS[0].id]);
+  }
+
+  // Sort candidates by relevance to user's must-visit, interests & crowd preferences
+  const rankedCandidates = [...candidateDestinations].sort(
+    (a, b) => scoreDestination(b, prefs) - scoreDestination(a, prefs)
   );
 
-  // If filtered candidate pool is too small, pull in nearby regional states
-  if (candidateDestinations.length < prefs.daysCount * 2) {
-    candidateDestinations = [...YATRA_DESTINATIONS];
-  }
-
-  // Filter out avoided places if user provided them
-  if (prefs.avoidPlacesText && prefs.avoidPlacesText.trim()) {
-    const avoidKeywords = prefs.avoidPlacesText.toLowerCase().split(',').map(s => s.trim());
-    candidateDestinations = candidateDestinations.filter(d => 
-      !avoidKeywords.some(kw => d.name.toLowerCase().includes(kw) || d.cityOrDistrict.toLowerCase().includes(kw))
-    );
-  }
-
   // 3. Separate into Famous and Offbeat pools to enforce ratio (e.g. 60% Famous / 40% Offbeat)
-  const famousPool = candidateDestinations.filter(d => !d.isOffbeat);
-  const offbeatPool = candidateDestinations.filter(d => d.isOffbeat);
+  const famousPool = rankedCandidates.filter(d => !d.isOffbeat);
+  const offbeatPool = rankedCandidates.filter(d => d.isOffbeat);
 
-  // Fallbacks if one pool is empty
-  const availableFamous = famousPool.length > 0 ? famousPool : candidateDestinations;
-  const availableOffbeat = offbeatPool.length > 0 ? offbeatPool : candidateDestinations;
+  const availableFamous = famousPool.length > 0 ? famousPool : rankedCandidates;
+  const availableOffbeat = offbeatPool.length > 0 ? offbeatPool : rankedCandidates;
 
-  const totalSlotsNeeded = prefs.daysCount * 2; // ~2 primary sightseeing stops per day + meal/relax stops
-  const famousCountTarget = Math.round(totalSlotsNeeded * (prefs.famousRatio / 100));
+  const totalSlotsNeeded = prefs.daysCount * 2;
+  const famousCountTarget = Math.max(1, Math.round(totalSlotsNeeded * (prefs.famousRatio / 100)));
   const offbeatCountTarget = Math.max(1, totalSlotsNeeded - famousCountTarget);
 
-  // Select balanced pool
   const selectedFamous: YatraDestination[] = [];
   for (let i = 0; i < famousCountTarget; i++) {
     selectedFamous.push(availableFamous[i % availableFamous.length]);
@@ -88,24 +198,30 @@ export function generateYatraItinerary(prefs: TripWizardPreferences): GeneratedY
       year: 'numeric'
     });
 
-    // Pick 2 destinations for the day: 1 famous and 1 offbeat, or vice versa
-    const morningDest = dayNum % 2 === 1 
+    // Pick 2 distinct destinations for the day: 1 famous and 1 offbeat, or vice versa
+    const morningDest = dayNum % 2 === 1
       ? selectedFamous[famousIndex++ % selectedFamous.length]
       : selectedOffbeat[offbeatIndex++ % selectedOffbeat.length];
 
-    const eveningDest = dayNum % 2 === 1
+    let eveningDest = dayNum % 2 === 1
       ? selectedOffbeat[offbeatIndex++ % selectedOffbeat.length]
       : selectedFamous[famousIndex++ % selectedFamous.length];
 
+    // Ensure morning & evening are different destinations whenever pool has >1 stop
+    if (eveningDest.id === morningDest.id && rankedCandidates.length > 1) {
+      const alt = rankedCandidates.find(d => d.id !== morningDest.id);
+      if (alt) eveningDest = alt;
+    }
+
     // Selected Stay by preference style
-    const selectedStay: StayOption = prefs.budgetStyle === 'budget' 
+    const selectedStay: StayOption = prefs.budgetStyle === 'budget'
       ? morningDest.stays.budget
-      : prefs.budgetStyle === 'luxury' 
-        ? morningDest.stays.luxury 
+      : prefs.budgetStyle === 'luxury'
+        ? morningDest.stays.luxury
         : morningDest.stays.midRange;
 
-    // Dining
-    const lunchDining = morningDest.dining[0] || {
+    // Dining (respecting food preference)
+    const rawLunch = morningDest.dining[0] || {
       name: `${morningDest.cityOrDistrict} Heritage Thali`,
       type: 'Local Traditional Eatery',
       costPerPersonINR: 220,
@@ -113,13 +229,16 @@ export function generateYatraItinerary(prefs: TripWizardPreferences): GeneratedY
       foodType: 'Pure Veg'
     };
 
-    const dinnerDining = eveningDest.dining[1] || eveningDest.dining[0] || {
+    const rawDinner = eveningDest.dining[1] || eveningDest.dining[0] || {
       name: `${eveningDest.cityOrDistrict} Sunset Diner`,
       type: 'Relaxed Evening Dining',
       costPerPersonINR: 350,
       specialty: 'Freshly prepared regional delights with dessert',
       foodType: 'Veg & Non-Veg'
     };
+
+    const lunchDining = adaptDiningForFoodPreference(rawLunch, prefs.foodPreference, morningDest.cityOrDistrict);
+    const dinnerDining = adaptDiningForFoodPreference(rawDinner, prefs.foodPreference, eveningDest.cityOrDistrict);
 
     // Calculate approximate realistic drive distance & time between morning and evening spots
     const latDiff = Math.abs(morningDest.coordinates[0] - eveningDest.coordinates[0]);
@@ -231,9 +350,11 @@ export function generateYatraItinerary(prefs: TripWizardPreferences): GeneratedY
     prefs.group.seniors > 0 ? 'Doctor prescription letters and 14-day supply of regular medications for seniors' : 'Basic travel first aid',
     'Refillable stainless steel water bottle (hydration is essential)',
     'Comfortable broken-in walking shoes with grip soles (for temple steps & boulder paths)',
-    targetStateIds.includes('ladakh') || targetStateIds.includes('himachal-pradesh') || targetStateIds.includes('sikkim')
+    targetStateIds.some(id => ['ladakh', 'himachal-pradesh', 'sikkim', 'uttarakhand', 'jammu-kashmir', 'arunachal-pradesh'].includes(id))
       ? 'Thermal innerwear, fleece jacket, windbreaker, woolen beanie, sunglasses with UV400 protection'
-      : 'Breathable cotton apparel, wide-brim sun hat, lightweight scarf/dupatta for temple entry'
+      : targetStateIds.some(id => ['goa', 'kerala', 'andaman-nicobar', 'lakshadweep', 'puducherry-ut'].includes(id))
+        ? 'SPF 50+ reef-safe sunscreen, quick-dry swimwear, polarized sunglasses, airy linen/cotton outfits, waterproof phone pouch'
+        : 'Breathable cotton apparel, wide-brim sun hat, lightweight scarf/dupatta for temple entry'
   ];
 
   const offlineChecklist = [

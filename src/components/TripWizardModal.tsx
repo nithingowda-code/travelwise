@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TripWizardPreferences, ActivityCategory } from '../types/yatra';
 import { ALL_INDIA_REGIONS } from '../data/indiaRegions';
 import { Language, TRANSLATIONS } from '../utils/translations';
+import { findMatchingRegions } from '../utils/destinationResolver';
 import { 
   X, 
   Sparkles, 
@@ -17,14 +18,26 @@ import {
   ChevronRight, 
   ChevronLeft,
   Flame,
-  AlertCircle
+  AlertCircle,
+  Search
 } from 'lucide-react';
+
+export interface WizardInitialOptions {
+  stateId?: string;
+  daysCount?: number;
+  startDate?: string;
+  adults?: number;
+  budgetStyle?: 'budget' | 'mid-range' | 'luxury';
+  totalBudgetINR?: number;
+  mustVisitText?: string;
+}
 
 interface TripWizardModalProps {
   isOpen: boolean;
   onClose: () => void;
   onGeneratePlan: (prefs: TripWizardPreferences) => void;
   initialStateId?: string;
+  initialOptions?: WizardInitialOptions;
   lang: Language;
 }
 
@@ -33,14 +46,16 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
   onClose,
   onGeneratePlan,
   initialStateId,
+  initialOptions,
   lang
 }) => {
   const t = TRANSLATIONS[lang];
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [stateFilterQuery, setStateFilterQuery] = useState<string>('');
 
   // Wizard state with sensible defaults
   const [startCity, setStartCity] = useState('Bengaluru');
-  const [selectedStates, setSelectedStates] = useState<string[]>(initialStateId ? [initialStateId] : ['karnataka']);
+  const [selectedStates, setSelectedStates] = useState<string[]>(initialStateId ? [initialStateId] : ['goa']);
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [daysCount, setDaysCount] = useState<number>(4);
   
@@ -69,6 +84,41 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
   const [healthIssuesText, setHealthIssuesText] = useState<string>('');
   const [comfortRemote, setComfortRemote] = useState<'comfortable' | 'moderate' | 'cautious'>('moderate');
 
+  // Sync wizard state whenever the modal opens with new destination/search inputs
+  useEffect(() => {
+    if (!isOpen) return;
+    setCurrentStep(1);
+    setStateFilterQuery('');
+
+    const targetState = initialOptions?.stateId ?? initialStateId;
+    if (targetState) {
+      setSelectedStates([targetState]);
+    }
+    if (initialOptions?.daysCount) {
+      setDaysCount(initialOptions.daysCount);
+    }
+    if (initialOptions?.startDate) {
+      setStartDate(initialOptions.startDate);
+    }
+    if (initialOptions?.adults) {
+      setAdults(initialOptions.adults);
+    }
+    if (initialOptions?.budgetStyle) {
+      setBudgetStyle(initialOptions.budgetStyle);
+    }
+    if (initialOptions?.totalBudgetINR) {
+      setTotalBudgetINR(initialOptions.totalBudgetINR);
+    }
+    if (initialOptions?.mustVisitText !== undefined) {
+      setMustVisitText(initialOptions.mustVisitText);
+    }
+  }, [isOpen, initialStateId, initialOptions]);
+
+  const filteredModalRegions = useMemo(() => {
+    if (!stateFilterQuery.trim()) return ALL_INDIA_REGIONS;
+    return findMatchingRegions(stateFilterQuery).regions;
+  }, [stateFilterQuery]);
+
   if (!isOpen) return null;
 
   const toggleStateSelection = (stateId: string) => {
@@ -78,7 +128,9 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
     }
     const filtered = selectedStates.filter(s => s !== 'surprise');
     if (filtered.includes(stateId)) {
-      setSelectedStates(filtered.filter(s => s !== stateId));
+      if (filtered.length > 1) {
+        setSelectedStates(filtered.filter(s => s !== stateId));
+      }
     } else {
       if (filtered.length >= 3) {
         setSelectedStates([...filtered.slice(1), stateId]);
@@ -99,9 +151,18 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
   };
 
   const handleFinish = () => {
+    const resolvedStates =
+      selectedStates.length > 0
+        ? selectedStates
+        : initialOptions?.stateId
+          ? [initialOptions.stateId]
+          : initialStateId
+            ? [initialStateId]
+            : ['goa'];
+
     const prefs: TripWizardPreferences = {
       startCity,
-      destinationStateIds: selectedStates.length === 0 ? ['karnataka'] : selectedStates,
+      destinationStateIds: resolvedStates,
       startDate,
       daysCount,
       group: {
@@ -233,7 +294,7 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
 
               {/* State & Region Selector */}
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Select Target Indian State(s) / UT (Max 3)
                   </label>
@@ -250,8 +311,20 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-56 overflow-y-auto p-1 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50">
-                  {ALL_INDIA_REGIONS.map(reg => {
+                {/* Quick search filter inside Wizard */}
+                <div className="relative mb-2.5">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+                  <input
+                    type="text"
+                    value={stateFilterQuery}
+                    onChange={(e) => setStateFilterQuery(e.target.value)}
+                    placeholder="Type state, city or place (e.g. Goa, Jaipur, Manali, Leh, Kerala...)"
+                    className="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:ring-2 focus:ring-[#007fad] outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-56 overflow-y-auto p-1.5 border border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50">
+                  {filteredModalRegions.map(reg => {
                     const isSelected = selectedStates.includes(reg.id);
                     return (
                       <button
@@ -260,8 +333,8 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
                         onClick={() => toggleStateSelection(reg.id)}
                         className={`text-left p-2.5 rounded-xl border text-xs font-medium transition-all flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 text-teal-900 dark:text-teal-200 font-bold shadow-sm'
-                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                            ? 'bg-sky-50 dark:bg-[#007fad]/25 border-[#007fad] text-[#005f82] dark:text-sky-200 font-bold shadow-sm ring-1 ring-[#007fad]'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#007fad]/50'
                         }`}
                       >
                         <span className="truncate">{reg.name}</span>
@@ -269,17 +342,22 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
                       </button>
                     );
                   })}
+                  {filteredModalRegions.length === 0 && (
+                    <div className="col-span-full py-6 text-center text-xs text-slate-400">
+                      No matching state or city found for "{stateFilterQuery}". Try another Indian state or city!
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Famous vs Offbeat ratio slider */}
-              <div className="p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900">
-                <div className="flex items-center justify-between text-xs font-bold text-teal-950 dark:text-teal-200 mb-2">
+              <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-sky-200 mb-2">
                   <div className="flex items-center space-x-2">
                     <Flame className="w-4 h-4 text-amber-500" />
                     <span>Destination Balance Ratio</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-lg bg-teal-600 text-white font-extrabold text-[11px]">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#007fad] text-white font-extrabold text-[11px]">
                     {famousRatio}% Famous + {100 - famousRatio}% Offbeat
                   </span>
                 </div>
@@ -290,7 +368,7 @@ export const TripWizardModal: React.FC<TripWizardModalProps> = ({
                   step="10"
                   value={famousRatio}
                   onChange={(e) => setFamousRatio(Number(e.target.value))}
-                  className="w-full accent-teal-600 cursor-pointer"
+                  className="w-full accent-[#007fad] cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                   <span>Tranquil & Pure Hidden Gems (80% Offbeat)</span>

@@ -8,14 +8,14 @@ import { generateYatraItinerary, swapTimeSlotActivity } from './utils/itineraryE
 import { Language, TRANSLATIONS } from './utils/translations';
 import { Navbar } from './components/Navbar';
 import { YatraHero } from './components/YatraHero';
-import { TripWizardModal } from './components/TripWizardModal';
+import { TripWizardModal, WizardInitialOptions } from './components/TripWizardModal';
 import { ItineraryView } from './components/ItineraryView';
 import { RouteMapHub } from './components/RouteMapHub';
 import { BudgetEstimator } from './components/BudgetEstimator';
 import { ChecklistsView } from './components/ChecklistsView';
 import { EmergencyModeModal } from './components/EmergencyModeModal';
 import { PhotoModal } from './components/PhotoModal';
-import { YATRA_DESTINATIONS } from './data/yatraDestinations';
+import { getDestinationsForStates } from './utils/destinationResolver';
 import { IndiaRegion, ALL_INDIA_REGIONS } from './data/indiaRegions';
 import { 
   Sparkles, 
@@ -42,6 +42,7 @@ export function App() {
   // Modals
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
   const [wizardInitialState, setWizardInitialState] = useState<string | undefined>(undefined);
+  const [wizardInitialOptions, setWizardInitialOptions] = useState<WizardInitialOptions | undefined>(undefined);
   const [emergencyOpen, setEmergencyOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -102,8 +103,14 @@ export function App() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleOpenWizardWithState = (stateId?: string) => {
-    setWizardInitialState(stateId);
+  const handleOpenWizardWithState = (stateOrOptions?: string | WizardInitialOptions) => {
+    if (typeof stateOrOptions === 'string' || stateOrOptions === undefined) {
+      setWizardInitialState(stateOrOptions);
+      setWizardInitialOptions(stateOrOptions ? { stateId: stateOrOptions } : undefined);
+    } else {
+      setWizardInitialState(stateOrOptions.stateId);
+      setWizardInitialOptions(stateOrOptions);
+    }
     setWizardOpen(true);
   };
 
@@ -176,7 +183,8 @@ export function App() {
           <div className="space-y-10">
             <YatraHero
               onSelectState={(state) => handleOpenWizardWithState(state.id)}
-              onOpenTripWizard={(stateId) => handleOpenWizardWithState(stateId)}
+              onOpenTripWizard={(stateOrOptions) => handleOpenWizardWithState(stateOrOptions)}
+              onQuickGenerate={handleGeneratePlan}
               lang={lang}
             />
           </div>
@@ -244,7 +252,9 @@ export function App() {
           <div className="space-y-6">
             <RouteMapHub
               plan={currentPlan}
-              allDestinations={YATRA_DESTINATIONS}
+              allDestinations={getDestinationsForStates(
+                Array.from(new Set(currentPlan.days.map(d => d.slots[0].destination.stateId)))
+              )}
               onOpenPhotoModal={handleOpenPhoto}
             />
           </div>
@@ -272,6 +282,7 @@ export function App() {
         onClose={() => setWizardOpen(false)}
         onGeneratePlan={handleGeneratePlan}
         initialStateId={wizardInitialState}
+        initialOptions={wizardInitialOptions}
         lang={lang}
       />
 

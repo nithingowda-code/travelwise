@@ -1063,6 +1063,518 @@ export const YATRA_DESTINATIONS: YatraDestination[] = [
     fullDescription: 'Disconnected from the commercial chaos of coastal Goa, Divar Island is where time slows down. Rent an electric bicycle to ride past 300-year-old mansions with oyster-shell windows and spot kingfishers in the mangrove channels.',
     tags: ['Offbeat', 'Hidden Gem', 'Island Backwaters', 'Portuguese Heritage', 'Cycle Trails']
   },
+  {
+    id: 'goa-basilica-bom-jesus',
+    name: 'Basilica of Bom Jesus & Old Goa UNESCO Churches',
+    hindiName: 'बेसिलिका ऑफ बॉम जीसस और पुराना गोवा',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'Old Goa / Tiswadi',
+    category: 'heritage',
+    isOffbeat: false,
+    coordinates: [15.5009, 73.9116],
+    image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @old_goa_heritage',
+    crowdLevel: 'high',
+    crowdScore: 78,
+    bestTimeOfDay: '08:30 AM - 10:30 AM before tour bus arrivals',
+    bestTimeReason: 'Mornings offer peaceful access to St. Francis Xavier’s silver reliquary and quiet gardens.',
+    openingHours: '09:00 AM - 06:30 PM (Sun from 10:30 AM)',
+    entryFeeINR: 0,
+    seasonalAccess: 'Year-round; feast of St. Francis Xavier celebrated in early December',
+    safetyNote: 'Modest dress code required for active liturgical basilica; shoulders and knees covered.',
+    weather: {
+      tempMin: 23,
+      tempMax: 31,
+      tempCurrent: 28,
+      condition: 'Sunny with Mild Estuary Breeze',
+      rainProb: 5,
+      humidity: 60,
+      windKmh: 11,
+      sunrise: '06:24 AM',
+      sunset: '06:12 PM',
+      suitabilityScore: 96,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Archaeological Museum of Goa (Old Goa Convent)',
+      description: 'Indoor museum housing Portuguese viceroy portraits, Hindu hero stones, and ancient coins.',
+      type: 'museum'
+    },
+    nearbyMedical: {
+      hospitalName: 'Healthway Hospital Old Goa / GMC Bambolim',
+      distanceKm: 3.2,
+      emergencyPhone: '+91-832-2467000 / 108',
+      pharmacyName: 'Old Goa Junction Medico (200m)'
+    },
+    connectivity: {
+      mobileNetwork: '4G/5G (Jio & Airtel)',
+      fuelPumpDistanceKm: 1.5,
+      atmAvailability: 'Abundant in Area'
+    },
+    stays: {
+      budget: { name: 'Old Goa Residency (GTDC)', category: 'budget', approxPriceINR: 1400, amenities: 'Peaceful garden facing Se Cathedral, air-conditioned rooms', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'The Postcard Velha Old Goa', category: 'mid-range', approxPriceINR: 7500, amenities: 'Modernist luxury estate surrounded by coconut groves and churches', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'DoubleTree by Hilton Goa Panaji', category: 'luxury', approxPriceINR: 14500, amenities: 'Mandovi river views, infinity pool, luxury spa therapies', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Viva Panjim Heritage Diner', type: 'Indo-Portuguese Diner', costPerPersonINR: 420, specialty: 'Goan Fish Curry Thali, Prawn Balchão, Bebinca cake', foodType: 'Veg & Non-Veg' },
+      { name: 'Kokni Kanteen Panaji', type: 'Traditional Goan Mess', costPerPersonINR: 260, specialty: 'Sol Kadi, Kingfish Rava fry, Tisreo clams sukka', foodType: 'Local Delicacies' }
+    ],
+    shortDescription: '16th-century red laterite Baroque UNESCO basilica holding the mortal remains of St. Francis Xavier.',
+    fullDescription: 'One of the architectural wonders of Asia and the spiritual crown of colonial Goa. The majestic unplastered facade, gilded altars, and 400-year-old Se Cathedral opposite create a profound historical sanctuary.',
+    tags: ['UNESCO', 'Old Goa', 'Portuguese Baroque', 'Goa Famous']
+  },
+  {
+    id: 'goa-palolem-butterfly-beach',
+    name: 'Palolem Beach & Butterfly Island Lagoon',
+    hindiName: 'पालोलेम बीच और बटरफ्लाई लैगून',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'South Goa / Canacona',
+    category: 'beaches',
+    isOffbeat: false,
+    coordinates: [15.0100, 74.0231],
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @south_goa_palolem',
+    crowdLevel: 'moderate',
+    crowdScore: 55,
+    bestTimeOfDay: '06:30 AM - 09:30 AM (Morning dolphin cruise & kayak to Butterfly Beach)',
+    bestTimeReason: 'Canacona bay is glassy calm in early morning; dolphins feed in the tranquil inlet.',
+    openingHours: 'Beach 24/7; Boat safaris 06:30 AM - 06:00 PM',
+    entryFeeINR: 0,
+    seasonalAccess: 'Best Nov-Apr; beach huts dismantled during monsoon Jun-Sep',
+    safetyNote: 'Only take licensed boatmen with life jackets for coastal trips to Butterfly & Honeymoon islands.',
+    weather: {
+      tempMin: 23,
+      tempMax: 31,
+      tempCurrent: 28,
+      condition: 'Gentle Bay Breeze',
+      rainProb: 5,
+      humidity: 62,
+      windKmh: 10,
+      sunrise: '06:23 AM',
+      sunset: '06:11 PM',
+      suitabilityScore: 98,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Chaudi Indoor Spice & Coconut Craft Emporium',
+      description: 'Traditional Canacona bazaar with indoor cashew processing and local spice stalls.',
+      type: 'indoor_market'
+    },
+    nearbyMedical: {
+      hospitalName: 'Canacona Community Health Centre (Chaudi)',
+      distanceKm: 2.8,
+      emergencyPhone: '+91-832-2643329 / 108',
+      pharmacyName: 'Palolem Main Beach Pharmacy (150m)'
+    },
+    connectivity: {
+      mobileNetwork: '4G/5G (Jio & Airtel)',
+      fuelPumpDistanceKm: 2.1,
+      atmAvailability: 'Abundant in Area'
+    },
+    stays: {
+      budget: { name: 'Palolem Beach Coconut Huts', category: 'budget', approxPriceINR: 1500, amenities: 'Eco wooden cottage 50m from sand, hammocks, sea breeze', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Ourem Palace Palolem', category: 'mid-range', approxPriceINR: 3800, amenities: 'Spacious suites at peaceful southern tip of bay, garden cafe', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'The LaLiT Golf & Spa Resort Goa', category: 'luxury', approxPriceINR: 16500, amenities: '85-acre beach resort with 9-hole golf course, private Rajbaga beach', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Dropadi Beach Restaurant', type: 'Seaside Dining', costPerPersonINR: 550, specialty: 'Tandoori red snapper, garlic butter calamari, fresh lime soda', foodType: 'Veg & Non-Veg' },
+      { name: 'Magic Space Organic Cafe', type: 'Wellness Cafe', costPerPersonINR: 320, specialty: 'Avocado sourdough toast, vegan smoothie bowls, filter coffee', foodType: 'Vegan' }
+    ],
+    shortDescription: 'Crescent-shaped white sand bay framed by coconut palms and gentle waters, ideal for kayaking and dolphin spotting.',
+    fullDescription: 'South Goa’s jewel, Palolem is celebrated for its serene semi-circular shoreline where turquoise waves lap gently against rocky headlands. Rent a sea kayak to glide across to secret Butterfly Beach or relax in beachside shacks.',
+    tags: ['South Goa', 'Goa Famous', 'Kayaking', 'Dolphins', 'Crescent Bay']
+  },
+  {
+    id: 'goa-dudhsagar-waterfalls',
+    name: 'Dudhsagar Falls & Bhagwan Mahaveer National Park',
+    hindiName: 'दूधसागर जलप्रपात और मोल्लेम',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'South Goa / Western Ghats',
+    category: 'nature',
+    isOffbeat: false,
+    coordinates: [15.3144, 74.3143],
+    image: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Wikimedia Commons / CC-BY-SA 4.0',
+    crowdLevel: 'high',
+    crowdScore: 75,
+    bestTimeOfDay: '07:30 AM - 11:30 AM (Jeep safari from Kulem station)',
+    bestTimeReason: 'Jeep queues at Kulem reach 2+ hours after 10 AM; morning light illuminates the waterfall spray.',
+    openingHours: 'Jeep Safari: 08:00 AM - 04:30 PM (Closed during heavy monsoon rains)',
+    entryFeeINR: 550,
+    seasonalAccess: 'Best Oct-May (Jeep access open across river crossings); monsoon train view only Jun-Sep',
+    safetyNote: 'Life jackets mandatory at the plunge pool; slippery wet granite boulders require proper grip shoes.',
+    weather: {
+      tempMin: 20,
+      tempMax: 29,
+      tempCurrent: 26,
+      condition: 'Mist and Forest Canopy Breeze',
+      rainProb: 15,
+      humidity: 75,
+      windKmh: 8,
+      sunrise: '06:22 AM',
+      sunset: '06:10 PM',
+      suitabilityScore: 93,
+      source: 'IMD Panaji / Forest Dept',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Mollem National Park Nature Interpretation Centre',
+      description: 'Sheltered conservation pavilion with Western Ghats reptile exhibits and flora guides.',
+      type: 'museum'
+    },
+    nearbyMedical: {
+      hospitalName: 'Ponda Sub-District Hospital / Kulem Primary Clinic',
+      distanceKm: 14.0,
+      emergencyPhone: '+91-832-2312115 / 108',
+      pharmacyName: 'Kulem Railway Station Medical Corner (500m)'
+    },
+    connectivity: {
+      mobileNetwork: 'BSNL Primary / Spotty Jio',
+      fuelPumpDistanceKm: 12.0,
+      atmAvailability: 'Town Only (5-10 km)'
+    },
+    stays: {
+      budget: { name: 'Dudhsagar Jungle Camp Kulem', category: 'budget', approxPriceINR: 1200, amenities: 'Safari tent village, campfire, local Malvani food', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Dudhsagar Spa Resort Mollem', category: 'mid-range', approxPriceINR: 4200, amenities: 'Cottages amidst Mollem jungle, swimming pool, wildlife trail', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'Wildernest Nature Resort Chorla Ghat', category: 'luxury', approxPriceINR: 11000, amenities: 'Infinity pool suspended over mountain valley, eco-cottages', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Kulem Safari Dhaba', type: 'Jungle Eatery', costPerPersonINR: 180, specialty: 'Piping hot dal rice, fish curry, omelette pav', foodType: 'Veg & Non-Veg' },
+      { name: 'Jungle Edge Spice Diner', type: 'Plantation Restaurant', costPerPersonINR: 350, specialty: 'Traditional Goan Hindu Saraswat thali served on banana leaf', foodType: 'Pure Veg' }
+    ],
+    shortDescription: 'Spectacular 310-meter four-tiered milky white waterfall thundering down the crags of the Western Ghats.',
+    fullDescription: 'India’s fifth-tallest waterfall, Dudhsagar appears like a sea of frothing milk cascading down near-vertical rock face. Accessed via an adventurous 4x4 Jeep ride through riverbeds inside Bhagwan Mahaveer Wildlife Sanctuary.',
+    tags: ['Goa Famous', 'Waterfalls', 'Jeep Safari', 'Western Ghats', 'Adventure']
+  },
+  {
+    id: 'goa-fontainhas-latin-quarter',
+    name: 'Fontainhas Portuguese Heritage Latin Quarter',
+    hindiName: 'फॉन्टेनहास पुर्तगाली हेरिटेज लैटिन क्वार्टर',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'Panaji / Tiswadi',
+    category: 'heritage',
+    isOffbeat: true,
+    coordinates: [15.4989, 73.8315],
+    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @panaji_streets',
+    crowdLevel: 'low',
+    crowdScore: 28,
+    bestTimeOfDay: '08:00 AM - 10:30 AM or 04:30 PM (Golden hour photography walk)',
+    bestTimeReason: 'Mornings are serene before day shoppers arrive; sunlight highlights yellow, red, and blue pastel facades.',
+    openingHours: 'Open 24/7; heritage cafes open 09:00 AM - 10:00 PM',
+    entryFeeINR: 0,
+    seasonalAccess: 'Year-round; lush and vibrant during monsoons',
+    safetyNote: 'Fontainhas is a quiet residential heritage zone; respect resident privacy and avoid loud noise in alleys.',
+    weather: {
+      tempMin: 24,
+      tempMax: 31,
+      tempCurrent: 28,
+      condition: 'Pleasant City Breeze',
+      rainProb: 5,
+      humidity: 63,
+      windKmh: 10,
+      sunrise: '06:24 AM',
+      sunset: '06:12 PM',
+      suitabilityScore: 97,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Gitanjali Art Gallery & Confeitaria 31 De Janeiro',
+      description: 'Indoor heritage contemporary art gallery paired with Goa’s oldest 1930 wood-fired bakery.',
+      type: 'museum'
+    },
+    nearbyMedical: {
+      hospitalName: 'Manipal Hospital Dona Paula / Panaji Campal Clinic',
+      distanceKm: 2.1,
+      emergencyPhone: '+91-832-3048888 / 108',
+      pharmacyName: 'Hindu Pharmacy Panaji (Oldest pharmacy in Goa - 100m)'
+    },
+    connectivity: {
+      mobileNetwork: '4G/5G (Jio & Airtel)',
+      fuelPumpDistanceKm: 0.8,
+      atmAvailability: 'Abundant in Area'
+    },
+    stays: {
+      budget: { name: 'Old Quarter Hostel Fontainhas', category: 'budget', approxPriceINR: 1200, amenities: 'Boutique hostel in 150-yr Portuguese mansion, coffee shop', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Panjim Inn Heritage Hotel', category: 'mid-range', approxPriceINR: 4800, amenities: 'Goa’s first classified heritage hotel with antique four-poster beds', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'WelcomHeritage Panjim Pousada', category: 'luxury', approxPriceINR: 9500, amenities: 'Restored 19th-century courtyard mansion with azulejo tiled verandahs', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Confeitaria 31 De Janeiro', type: 'Historic Bakery', costPerPersonINR: 150, specialty: 'Freshly baked pastéis de nata, bebinca, date cake', foodType: 'Veg & Non-Veg' },
+      { name: 'Viva Panjim Heritage Diner', type: 'Local Tavern', costPerPersonINR: 400, specialty: 'Chicken xacuti, stuffed crab, vindaloo with poi bread', foodType: 'Local Delicacies' }
+    ],
+    shortDescription: 'Asia’s oldest surviving Latin Quarter with vibrant pastel Portuguese villas, azulejo ceramic tiles, and historic bakeries.',
+    fullDescription: 'Nestled at the base of Altinho hill, Fontainhas preserves 18th-century Portuguese Lisbon charm. Stroll narrow cobblestone alleys framed by mustard-yellow and cobalt-blue townhouses with wrought-iron balconies and traditional oyster-shell windows.',
+    tags: ['Offbeat', 'Hidden Gem', 'Latin Quarter', 'Panaji', 'Portuguese Heritage', 'Architecture']
+  },
+  {
+    id: 'goa-cabo-de-rama-fort',
+    name: 'Cabo de Rama Fort & Canaguinim Cliff Trail',
+    hindiName: 'काबो दे रामा किला और क्लिफ ट्रेल',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'South Goa / Quepem',
+    category: 'heritage',
+    isOffbeat: true,
+    coordinates: [15.0898, 73.9218],
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @cabo_de_rama',
+    crowdLevel: 'low',
+    crowdScore: 18,
+    bestTimeOfDay: '04:00 PM - 06:30 PM (Spectacular golden sunset over Arabian Sea cliffs)',
+    bestTimeReason: 'Zero ticket queues or tourist buses; breeze cools down over the high cliff ramparts.',
+    openingHours: '09:00 AM - 06:00 PM',
+    entryFeeINR: 0,
+    seasonalAccess: 'Year-round; coastal winds exhilarating throughout winter',
+    safetyNote: 'Cliff drop-offs of 50 meters into crashing surf; stay within stone safety boundaries.',
+    weather: {
+      tempMin: 22,
+      tempMax: 30,
+      tempCurrent: 27,
+      condition: 'Cliff Edge Sea Breeze',
+      rainProb: 5,
+      humidity: 61,
+      windKmh: 16,
+      sunrise: '06:23 AM',
+      sunset: '06:11 PM',
+      suitabilityScore: 98,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'St. Antonio Church Interior & Ruined Bastion Shelters',
+      description: 'Charming white chapel inside fort grounds with sheltered stone porches.',
+      type: 'temple'
+    },
+    nearbyMedical: {
+      hospitalName: 'Cuncolim Primary Health Centre / Margao District Hospital',
+      distanceKm: 18.0,
+      emergencyPhone: '+91-832-2730556 / 108',
+      pharmacyName: 'Cabo Village First Aid Post (800m)'
+    },
+    connectivity: {
+      mobileNetwork: 'BSNL Primary / Spotty Jio',
+      fuelPumpDistanceKm: 12.0,
+      atmAvailability: 'Town Only (5-10 km)'
+    },
+    stays: {
+      budget: { name: 'Cabo Serene Cliff Homestay', category: 'budget', approxPriceINR: 1400, amenities: 'Overlooking secluded cove, terrace view of fort', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Cape Goa Clifftop Cabins', category: 'mid-range', approxPriceINR: 7500, amenities: 'Luxury oceanfront cottages with private cliffside jacuzzi', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'ITC Grand Goa Resort & Spa Arossim', category: 'luxury', approxPriceINR: 22000, amenities: 'Village-style luxury resort with direct private beach and lagoons', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Red Cab Clifftop Diner', type: 'Scenic Restaurant', costPerPersonINR: 380, specialty: 'Catch-of-the-day grilled fish, prawn curry, coconut feni cocktails', foodType: 'Veg & Non-Veg' },
+      { name: 'The Village Fisher Porch', type: 'Coastal Dhaba', costPerPersonINR: 180, specialty: 'Hot mackerel rava fry, rice and kokum kadi', foodType: 'Local Delicacies' }
+    ],
+    shortDescription: 'Dramatic ruined ocean fortress perched on a 50m sheer cliff, steeped in Rama exile legend and ocean vistas.',
+    fullDescription: 'Before Portuguese colonization, Lord Rama sought shelter here during his 14-year exile. Later fortified with 21 cannons, its mossy stone battlements drop straight down into turquoise breaking waves, far away from commercial crowds.',
+    tags: ['Offbeat', 'Hidden Gem', 'Cliff Fortress', 'South Goa', 'Sunset Views', 'No Crowds']
+  },
+  {
+    id: 'goa-chapora-vagator-fort',
+    name: 'Chapora Fort & Vagator Sunset Cliffs',
+    hindiName: 'चपोरा किला और वागातोर क्लिफ',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'North Goa / Bardez',
+    category: 'heritage',
+    isOffbeat: false,
+    coordinates: [15.6058, 73.7364],
+    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @chapora_fort',
+    crowdLevel: 'moderate',
+    crowdScore: 68,
+    bestTimeOfDay: '04:30 PM - 06:30 PM (Iconic Dil Chahta Hai sunset panorama)',
+    bestTimeReason: 'Red laterite stones glow gold as the sun sinks into the Arabian Sea and Chapora river estuary.',
+    openingHours: 'Open 24/7 (Daylight recommended for trail walk)',
+    entryFeeINR: 0,
+    seasonalAccess: 'Year-round; breezy coastal evenings in winter',
+    safetyNote: 'Gentle 10-minute uphill rocky climb; wear comfortable sneakers with good grip.',
+    weather: {
+      tempMin: 24,
+      tempMax: 32,
+      tempCurrent: 29,
+      condition: 'Sunny with Ocean Breeze',
+      rainProb: 5,
+      humidity: 64,
+      windKmh: 14,
+      sunrise: '06:25 AM',
+      sunset: '06:12 PM',
+      suitabilityScore: 95,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Museum of Goa (MOG) Pilerne',
+      description: 'Three-story contemporary art museum showcasing Goa’s rich history through modern sculpture.',
+      type: 'museum'
+    },
+    nearbyMedical: {
+      hospitalName: 'St. Anthony Hospital Anjuna / Mapusa District Hospital',
+      distanceKm: 3.8,
+      emergencyPhone: '+91-832-2274333 / 108',
+      pharmacyName: 'Vagator Hilltop Pharmacy (400m)'
+    },
+    connectivity: {
+      mobileNetwork: '4G/5G (Jio & Airtel)',
+      fuelPumpDistanceKm: 2.2,
+      atmAvailability: 'Abundant in Area'
+    },
+    stays: {
+      budget: { name: 'Jungle by the Hostel Crowd Vagator', category: 'budget', approxPriceINR: 950, amenities: 'Treehouse jungle setting, morning yoga, swimming pool', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'W Goa Vagator Beach', category: 'mid-range', approxPriceINR: 12500, amenities: 'Vibrant cliffside resort with Rockpool sunset lounge and spa', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'JW Marriott Goa Vagator', category: 'luxury', approxPriceINR: 21000, amenities: 'Infinity pool overlooking Chapora river estuary, fine dining', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Thalassa Greek Taverna Siolim', type: 'Sunset Dining', costPerPersonINR: 950, specialty: 'Souvlaki, grilled halloumi, Greek dips with warm pita', foodType: 'Veg & Non-Veg' },
+      { name: 'Bean Me Up Vagator', type: 'Organic Garden Cafe', costPerPersonINR: 400, specialty: 'Wood-fired sourdough pizza, tempeh salad, cold pressed juices', foodType: 'Vegan' }
+    ],
+    shortDescription: 'Iconic red laterite hilltop fortress overlooking Vagator Beach and the sparkling mouth of Chapora River.',
+    fullDescription: 'Immortalized in Indian pop culture by "Dil Chahta Hai", Chapora Fort was built by the Adil Shahi ruler of Bijapur in 1617. Today, its weathered outer walls provide an unforgettable 360-degree viewpoint over the coastline.',
+    tags: ['Goa Famous', 'Chapora Fort', 'Sunset Bastion', 'Vagator', 'North Goa']
+  },
+  {
+    id: 'goa-tambdi-surla-temple',
+    name: 'Tambdi Surla 12th-Century Mahadev Jungle Temple',
+    hindiName: 'ताम्बडी सुरला 12वीं सदी का महादेव मंदिर',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'South Goa / Dharbandora',
+    category: 'spiritual',
+    isOffbeat: true,
+    coordinates: [15.4402, 74.2562],
+    image: 'https://images.unsplash.com/photo-1627894006066-b45788537688?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Wikimedia Commons / CC-BY-SA 4.0',
+    crowdLevel: 'low',
+    crowdScore: 12,
+    bestTimeOfDay: '08:30 AM - 11:30 AM (Tranquil morning prayers and river walk)',
+    bestTimeReason: 'Set inside Bhagwan Mahaveer Sanctuary; morning forest sounds and crisp jungle air.',
+    openingHours: '08:30 AM - 05:30 PM',
+    entryFeeINR: 0,
+    seasonalAccess: 'Year-round; Mahashivratri in Feb-Mar draws spiritual pilgrims',
+    safetyNote: 'Forest road through sanctuary; observe wildlife crossing speed limits.',
+    weather: {
+      tempMin: 21,
+      tempMax: 29,
+      tempCurrent: 26,
+      condition: 'Shaded Rainforest Mist',
+      rainProb: 10,
+      humidity: 70,
+      windKmh: 7,
+      sunrise: '06:23 AM',
+      sunset: '06:11 PM',
+      suitabilityScore: 96,
+      source: 'IMD Panaji / Forest Dept',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Tambdi Surla Nature Interpretation Shelter',
+      description: 'Archeological survey covered veranda with stone carvings and botanical guides.',
+      type: 'museum'
+    },
+    nearbyMedical: {
+      hospitalName: 'Valpoi Community Health Centre / Ponda Hospital',
+      distanceKm: 16.0,
+      emergencyPhone: '+91-832-2374246 / 108',
+      pharmacyName: 'Dharbandora Junction Pharmacy (8km)'
+    },
+    connectivity: {
+      mobileNetwork: 'BSNL Primary / Spotty Jio',
+      fuelPumpDistanceKm: 9.0,
+      atmAvailability: 'None - Carry Cash'
+    },
+    stays: {
+      budget: { name: 'Tambdi Surla Eco Camp & Cottages', category: 'budget', approxPriceINR: 1100, amenities: 'Beds by the mountain stream, organic vegetable garden', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Nature’s Nest Goa Eco Resort', category: 'mid-range', approxPriceINR: 3600, amenities: 'Birdwatching hides, guided stream walks, natural spring pool', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'The Postcard Hideaway Netravali', category: 'luxury', approxPriceINR: 14000, amenities: 'Secluded 20-acre hillside sanctuary deep in pristine wilderness', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'Forest Stream Kitchen', type: 'Village Diner', costPerPersonINR: 160, specialty: 'Hot boiled red rice, drumstick sambar, fried papad, fresh pickle', foodType: 'Pure Veg' },
+      { name: 'Khandepar River Porch', type: 'Local Eatery', costPerPersonINR: 220, specialty: 'Village style chicken sukka, poi bread, buttermilk', foodType: 'Veg & Non-Veg' }
+    ],
+    shortDescription: 'Oldest standing temple in Goa, built from weather-resistant black basalt stone deep inside the lush Western Ghats.',
+    fullDescription: 'Carved by Kadamba dynasty artisans in the 12th century, this Hemadpanthi style Shiva temple survived both Muslim and Portuguese conquests due to its remote jungle location. Intricate carvings of elephants and Shiva adorn the basalt pillars.',
+    tags: ['Offbeat', 'Hidden Gem', '12th Century', 'Shiva Temple', 'Western Ghats', 'Kadamba Dynasty']
+  },
+  {
+    id: 'goa-arambol-sweetwater-lake',
+    name: 'Arambol Sweet Water Lagoon & Banyan Tree Trail',
+    hindiName: 'अरामबोल मीठे पानी की लैगून और बरगद ट्रेल',
+    stateId: 'goa',
+    stateName: 'Goa',
+    cityOrDistrict: 'North Goa / Pernem',
+    category: 'nature',
+    isOffbeat: true,
+    coordinates: [15.6880, 73.7032],
+    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1000&q=80',
+    imageCredit: 'Unsplash / @arambol_lake',
+    crowdLevel: 'low',
+    crowdScore: 24,
+    bestTimeOfDay: '07:30 AM - 10:30 AM (Forest walk to ancient Banyan tree)',
+    bestTimeReason: 'Peaceful morning trail; jungle path is shaded by canopies and wild bamboo.',
+    openingHours: 'Open 24/7 (Daylight recommended for jungle trail)',
+    entryFeeINR: 0,
+    seasonalAccess: 'Best Nov-Apr; freshwater lagoon full and sparkling after monsoon',
+    safetyNote: 'Lagoon bottom has natural clay; avoid diving into shallow areas.',
+    weather: {
+      tempMin: 23,
+      tempMax: 31,
+      tempCurrent: 28,
+      condition: 'Freshwater Lagoon Breeze',
+      rainProb: 5,
+      humidity: 62,
+      windKmh: 11,
+      sunrise: '06:25 AM',
+      sunset: '06:12 PM',
+      suitabilityScore: 97,
+      source: 'IMD Panaji / Open-Meteo',
+      status: 'Live',
+      lastUpdated: '10:15 AM Today'
+    },
+    badWeatherAlternative: {
+      name: 'Mandrem Clay Art Studio & Cafe',
+      description: 'Sheltered pottery workshop and artisanal coffee lounge on Mandrem river road.',
+      type: 'cafe'
+    },
+    nearbyMedical: {
+      hospitalName: 'Pernem Community Health Centre / Tuem Sub-District Hospital',
+      distanceKm: 9.5,
+      emergencyPhone: '+91-832-2201248 / 108',
+      pharmacyName: 'Arambol Cliff Medicals (350m)'
+    },
+    connectivity: {
+      mobileNetwork: '4G/5G (Jio & Airtel)',
+      fuelPumpDistanceKm: 3.5,
+      atmAvailability: 'Abundant in Area'
+    },
+    stays: {
+      budget: { name: 'Arambol Bohemian Huts', category: 'budget', approxPriceINR: 1100, amenities: 'Simple bamboo cottages near sweet water lagoon', verifiedDate: 'Verified Oct 2026' },
+      midRange: { name: 'Riva Beach Resort Mandrem', category: 'mid-range', approxPriceINR: 4200, amenities: 'Between river and ocean beach, two pools, wooden bridges', verifiedDate: 'Verified Oct 2026' },
+      luxury: { name: 'Aalia Villas Mandrem by Ambuja', category: 'luxury', approxPriceINR: 16000, amenities: 'Private pool villas, butler service, tranquil white sands', verifiedDate: 'Verified Oct 2026' }
+    },
+    dining: [
+      { name: 'This Is It Arambol Lagoon Cafe', type: 'Beachfront Diner', costPerPersonINR: 350, specialty: 'Wood-fired thin crust pizza, freshly squeezed pomegranate juice', foodType: 'Veg & Non-Veg' },
+      { name: 'Garden of Dreams Arambol', type: 'Conscious Oasis Cafe', costPerPersonINR: 420, specialty: 'Raw vegan cheesecakes, kombucha, Mediterranean mezze platter', foodType: 'Vegan' }
+    ],
+    shortDescription: 'Tranquil freshwater lake nestled against steep green hills just meters from the ocean waves, connected to ancient Banyan tree trails.',
+    fullDescription: 'Walking past Arambol cliff market, you discover a hidden freshwater lake fed by thermal natural springs. Further up the jungle gorge trail lies the legendary Banyan tree where world travelers gather in meditative calm.',
+    tags: ['Offbeat', 'Hidden Gem', 'Sweet Water Lake', 'Lagoon', 'Banyan Tree', 'Arambol']
+  },
 
   // ==========================================
   // SIKKIM

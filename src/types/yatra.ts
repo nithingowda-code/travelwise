@@ -53,7 +53,7 @@ export interface DiningOption {
   type: string;
   costPerPersonINR: number;
   specialty: string;
-  foodType: 'Pure Veg' | 'Veg & Non-Veg' | 'Local Delicacies' | 'Jain Available';
+  foodType: 'Pure Veg' | 'Veg & Non-Veg' | 'Local Delicacies' | 'Jain Available' | 'Vegan';
 }
 
 export interface YatraDestination {

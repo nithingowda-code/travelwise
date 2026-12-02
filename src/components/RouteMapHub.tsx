@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import { GeneratedYatraPlan, YatraDestination } from '../types/yatra';
-import { ALL_INDIA_REGIONS } from '../data/indiaRegions';
+import { resolveCityCoordinates } from '../utils/destinationResolver';
 import { 
   Navigation, 
   MapPin, 
@@ -58,16 +58,13 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
 
   // 1. Resolve Origin Coordinates (Start City)
   const startCityCoords = useMemo((): [number, number] => {
-    const cityNameLower = plan.preferences.startCity.toLowerCase();
-    const matchedRegion = ALL_INDIA_REGIONS.find(r => 
-      r.name.toLowerCase().includes(cityNameLower) || 
-      r.capital.toLowerCase().includes(cityNameLower) ||
-      cityNameLower.includes(r.capital.toLowerCase())
-    );
-    if (matchedRegion) return matchedRegion.center;
-    // Default fallback to first destination coordinates or Bengaluru
-    return plan.days[0]?.slots[0]?.destination.coordinates || [12.9716, 77.5946];
+    const fallback = plan.days[0]?.slots[0]?.destination.coordinates || [12.9716, 77.5946];
+    return resolveCityCoordinates(plan.preferences.startCity, fallback);
   }, [plan]);
+
+  useEffect(() => {
+    setSelectedStop(null);
+  }, [plan.id]);
 
   // 2. Build Ordered Visited Stops List
   const visitedStops = useMemo((): RouteStop[] => {
@@ -520,7 +517,13 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
             const morningDest = day.slots[0]?.destination;
             const eveningDest = day.slots[2]?.destination;
 
-            const googleMapsLegUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(day.travelRoute.from)}&destination=${encodeURIComponent(day.travelRoute.to)}&travelmode=driving`;
+            const originParam = morningDest
+              ? `${morningDest.coordinates[0]},${morningDest.coordinates[1]}`
+              : encodeURIComponent(`${day.travelRoute.from}, ${day.stateName}, India`);
+            const destParam = eveningDest
+              ? `${eveningDest.coordinates[0]},${eveningDest.coordinates[1]}`
+              : encodeURIComponent(`${day.travelRoute.to}, ${day.stateName}, India`);
+            const googleMapsLegUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}&travelmode=driving`;
 
             return (
               <div 

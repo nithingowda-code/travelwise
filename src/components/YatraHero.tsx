@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { ALL_INDIA_REGIONS, IndiaRegion } from '../data/indiaRegions';
+import { TripWizardPreferences } from '../types/yatra';
 import { Language, TRANSLATIONS } from '../utils/translations';
+import { findMatchingRegions } from '../utils/destinationResolver';
+import { WizardInitialOptions } from './TripWizardModal';
 import { 
   Search, 
   MapPin, 
@@ -27,23 +30,53 @@ import {
 
 interface YatraHeroProps {
   onSelectState: (state: IndiaRegion) => void;
-  onOpenTripWizard: (stateId?: string) => void;
+  onOpenTripWizard: (stateOrOptions?: string | WizardInitialOptions) => void;
+  onQuickGenerate?: (prefs: TripWizardPreferences) => void;
   lang: Language;
 }
 
 export const YatraHero: React.FC<YatraHeroProps> = ({
   onSelectState,
   onOpenTripWizard,
+  onQuickGenerate,
   lang
 }) => {
   const t = TRANSLATIONS[lang];
   const [searchQuery, setSearchQuery] = useState('');
+  const [heroDays, setHeroDays] = useState<number>(5);
+  const [heroStartDate, setHeroStartDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [heroAdults, setHeroAdults] = useState<number>(2);
+  const [heroBudgetStyle, setHeroBudgetStyle] = useState<'budget' | 'mid-range' | 'luxury'>('mid-range');
   const [selectedZone, setSelectedZone] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'recommended' | 'rating' | 'season' | 'budget'>('recommended');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [selectedStateModal, setSelectedStateModal] = useState<IndiaRegion | null>(null);
   const [savedFavorites, setSavedFavorites] = useState<string[]>([]);
+
+  const heroBudgetINR = useMemo(() => {
+    const perDayPerPerson = heroBudgetStyle === 'budget' ? 2200 : heroBudgetStyle === 'luxury' ? 9500 : 4500;
+    return heroDays * heroAdults * perDayPerPerson;
+  }, [heroDays, heroAdults, heroBudgetStyle]);
+
+  // Parse natural queries like "5 days goa" or "gioa trip" cleanly
+  const parsedSearch = useMemo(() => {
+    const raw = searchQuery.trim();
+    const dayMatch = raw.match(/(\d+)\s*(?:day|days|d)\b/i);
+    const extractedDays = dayMatch ? Math.min(14, Math.max(2, Number(dayMatch[1]))) : null;
+    const cleanQuery = raw
+      .replace(/\b\d+\s*(?:day|days|d)\b/gi, '')
+      .replace(/\b(?:trip|tour|plan|yatra|itinerary|for|to|in)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    return {
+      extractedDays,
+      cleanQuery,
+    };
+  }, [searchQuery]);
+
+  const effectiveDays = parsedSearch.extractedDays ?? heroDays;
 
   const toggleFavorite = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -72,53 +105,92 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
     { key: 'spiritual', label: '🕉️ Spiritual & Temples' },
   ];
 
+  const { regions: queryMatchedRegions, correctedTerm } = useMemo(() => {
+    return findMatchingRegions(parsedSearch.cleanQuery);
+  }, [parsedSearch.cleanQuery]);
+
   const filteredRegions = useMemo(() => {
-    let result = ALL_INDIA_REGIONS.filter(region => {
+    let result = queryMatchedRegions.filter(region => {
       // Zone match
       if (selectedZone !== 'all' && region.zone !== selectedZone) {
         return false;
       }
 
-      // Category filter (derived from names or places)
+      // Category filter
       if (selectedCategory === 'hills') {
-        const hillMatches = ['himachal-pradesh', 'uttarakhand', 'sikkim', 'jammu-kashmir', 'ladakh', 'meghalaya'];
+        const hillMatches = ['himachal-pradesh', 'uttarakhand', 'sikkim', 'jammu-kashmir', 'ladakh', 'meghalaya', 'arunachal-pradesh'];
         if (!hillMatches.includes(region.id)) return false;
       } else if (selectedCategory === 'beach') {
-        const beachMatches = ['goa', 'kerala', 'tamil-nadu', 'andhra-pradesh', 'odisha', 'andaman-nicobar', 'puducherry'];
+        const beachMatches = ['goa', 'kerala', 'tamil-nadu', 'andhra-pradesh', 'odisha', 'andaman-nicobar', 'puducherry-ut', 'lakshadweep'];
         if (!beachMatches.includes(region.id)) return false;
       } else if (selectedCategory === 'heritage') {
-        const heritageMatches = ['rajasthan', 'madhya-pradesh', 'uttar-pradesh', 'karnataka', 'bihar', 'delhi', 'gujarat'];
+        const heritageMatches = ['rajasthan', 'madhya-pradesh', 'uttar-pradesh', 'karnataka', 'bihar', 'delhi-ncr', 'gujarat', 'maharashtra'];
         if (!heritageMatches.includes(region.id)) return false;
       } else if (selectedCategory === 'spiritual') {
-        const spiritualMatches = ['uttarakhand', 'uttar-pradesh', 'odisha', 'tamil-nadu', 'punjab', 'bihar'];
+        const spiritualMatches = ['uttarakhand', 'uttar-pradesh', 'odisha', 'tamil-nadu', 'punjab', 'bihar', 'jammu-kashmir'];
         if (!spiritualMatches.includes(region.id)) return false;
       }
 
-      // Query match
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName = region.name.toLowerCase().includes(q);
-        const matchesHindi = region.hindiName.includes(q);
-        const matchesCapital = region.capital.toLowerCase().includes(q);
-        const matchesPlaces = region.famousPlaces.some(p => p.toLowerCase().includes(q)) || 
-                              region.offbeatPlaces.some(p => p.toLowerCase().includes(q));
-        if (!matchesName && !matchesHindi && !matchesCapital && !matchesPlaces) {
-          return false;
-        }
-      }
       return true;
     });
 
     // Sorting
     if (sortBy === 'rating') {
-      // simulate stable sort with high ratings for prominent states
       result = [...result].sort((a, b) => b.name.length - a.name.length);
     } else if (sortBy === 'season') {
       result = [...result].sort((a, b) => (a.bestSeason.includes('Oct') ? -1 : 1));
     }
 
     return result;
-  }, [searchQuery, selectedZone, selectedCategory, sortBy]);
+  }, [queryMatchedRegions, selectedZone, selectedCategory, sortBy]);
+
+  const buildQuickPrefs = (region: IndiaRegion): TripWizardPreferences => {
+    const isPlaceSpecific =
+      parsedSearch.cleanQuery.length > 0 &&
+      region.name.toLowerCase() !== parsedSearch.cleanQuery.toLowerCase();
+
+    return {
+      startCity: 'Bengaluru',
+      destinationStateIds: [region.id],
+      startDate: heroStartDate,
+      daysCount: effectiveDays,
+      group: {
+        adults: heroAdults,
+        children: 0,
+        seniors: 0,
+        mobilityNeeds: false,
+      },
+      totalBudgetINR: heroBudgetINR,
+      budgetStyle: heroBudgetStyle,
+      transportMode: 'own_car',
+      interests: ['heritage', 'nature', 'beaches', 'food'],
+      crowdPreference: 'avoid_crowds',
+      famousRatio: 60,
+      mustVisitText: isPlaceSpecific ? parsedSearch.cleanQuery : '',
+      avoidPlacesText: '',
+      foodPreference: 'all',
+      healthIssuesText: '',
+      comfortRemote: 'moderate',
+    };
+  };
+
+  const openWizardForRegion = (region?: IndiaRegion) => {
+    const targetRegion = region || filteredRegions[0];
+    const isPlaceSpecific =
+      targetRegion &&
+      parsedSearch.cleanQuery.length > 0 &&
+      targetRegion.name.toLowerCase() !== parsedSearch.cleanQuery.toLowerCase();
+
+    onOpenTripWizard({
+      stateId: targetRegion?.id,
+      daysCount: effectiveDays,
+      startDate: heroStartDate,
+      adults: heroAdults,
+      budgetStyle: heroBudgetStyle,
+      totalBudgetINR: heroBudgetINR,
+      mustVisitText: isPlaceSpecific ? parsedSearch.cleanQuery : '',
+    });
+  };
 
   // Pseudo rates calculation for Trivago price comparison box
   const getEstimatedRates = (regionId: string) => {
@@ -177,7 +249,16 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Destination, state, city (e.g. Goa, Ladakh, Kerala, Jaipur...)"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && filteredRegions.length > 0) {
+                        if (onQuickGenerate && parsedSearch.cleanQuery) {
+                          onQuickGenerate(buildQuickPrefs(filteredRegions[0]));
+                        } else {
+                          openWizardForRegion(filteredRegions[0]);
+                        }
+                      }
+                    }}
+                    placeholder="Destination, state, city (e.g. 5 days Goa, Jaipur, Leh...)"
                     className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 outline-none truncate"
                   />
                 </div>
@@ -195,17 +276,32 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
               <div className="hidden lg:block w-px h-10 bg-slate-200 dark:bg-slate-700" />
 
               {/* Segment 2: Check-in / Duration */}
-              <div 
-                onClick={() => onOpenTripWizard()}
-                className="flex-1 flex items-center px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-2xl lg:rounded-full transition-colors cursor-pointer group"
-              >
+              <div className="flex-1 flex items-center px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-2xl lg:rounded-full transition-colors group">
                 <Calendar className="w-5 h-5 text-[#007fad] shrink-0 mr-3 group-hover:scale-110 transition-transform" />
-                <div className="text-left min-w-0">
+                <div className="text-left min-w-0 flex-1">
                   <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Check-in / Duration
                   </div>
-                  <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                    4 Days (Flexible) • Nov 2026
+                  <div className="flex items-center space-x-2">
+                    <select
+                      value={effectiveDays}
+                      onChange={(e) => setHeroDays(Number(e.target.value))}
+                      aria-label="Trip duration in days"
+                      className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none cursor-pointer"
+                    >
+                      {[2, 3, 4, 5, 6, 7, 8, 10, 12, 14].map(d => (
+                        <option key={d} value={d} className="bg-white dark:bg-slate-900">
+                          {d} Days ({d - 1} Nights)
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="date"
+                      value={heroStartDate}
+                      onChange={(e) => setHeroStartDate(e.target.value)}
+                      aria-label="Trip start date"
+                      className="bg-transparent text-[11px] font-medium text-slate-500 dark:text-slate-400 outline-none cursor-pointer w-28"
+                    />
                   </div>
                 </div>
               </div>
@@ -214,24 +310,43 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
               <div className="hidden lg:block w-px h-10 bg-slate-200 dark:bg-slate-700" />
 
               {/* Segment 3: Guests & Budget */}
-              <div 
-                onClick={() => onOpenTripWizard()}
-                className="flex-1 flex items-center px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-2xl lg:rounded-full transition-colors cursor-pointer group"
-              >
+              <div className="flex-1 flex items-center px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-2xl lg:rounded-full transition-colors group">
                 <Users className="w-5 h-5 text-[#007fad] shrink-0 mr-3 group-hover:scale-110 transition-transform" />
-                <div className="text-left min-w-0">
+                <div className="text-left min-w-0 flex-1">
                   <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Guests & Budget
                   </div>
-                  <div className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                    2 Adults • Mid-range • ₹45,000
+                  <div className="flex items-center space-x-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    <select
+                      value={heroAdults}
+                      onChange={(e) => setHeroAdults(Number(e.target.value))}
+                      aria-label="Number of adults"
+                      className="bg-transparent outline-none cursor-pointer"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 8].map(n => (
+                        <option key={n} value={n} className="bg-white dark:bg-slate-900">
+                          {n} {n === 1 ? 'Adult' : 'Adults'}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-slate-300">•</span>
+                    <select
+                      value={heroBudgetStyle}
+                      onChange={(e) => setHeroBudgetStyle(e.target.value as 'budget' | 'mid-range' | 'luxury')}
+                      aria-label="Budget style"
+                      className="bg-transparent outline-none cursor-pointer"
+                    >
+                      <option value="budget" className="bg-white dark:bg-slate-900">Budget</option>
+                      <option value="mid-range" className="bg-white dark:bg-slate-900">Mid-range</option>
+                      <option value="luxury" className="bg-white dark:bg-slate-900">Luxury</option>
+                    </select>
                   </div>
                 </div>
               </div>
 
               {/* Segment 4: Search Button (Trivago Blue CTA) */}
               <button
-                onClick={() => onOpenTripWizard(filteredRegions[0]?.id)}
+                onClick={() => openWizardForRegion(filteredRegions[0])}
                 className="px-8 py-3.5 rounded-2xl lg:rounded-full bg-[#007fad] hover:bg-[#00658a] text-white font-black text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 shrink-0 active:scale-98"
               >
                 <Search className="w-4 h-4 text-white" />
@@ -239,6 +354,34 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
               </button>
 
             </div>
+
+            {/* Live Instant-Plan Banner when user types a destination */}
+            {searchQuery.trim() && filteredRegions.length > 0 && (
+              <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-2xl bg-sky-50 dark:bg-slate-800/90 border border-sky-200 dark:border-slate-700 text-xs shadow-sm animate-in fade-in">
+                <span className="text-slate-600 dark:text-slate-300 font-semibold">
+                  {correctedTerm ? (
+                    <>Showing closest match <strong className="text-[#007fad]">{filteredRegions[0].name}</strong> for "{searchQuery}":</>
+                  ) : (
+                    <>Destination matched: <strong className="text-[#007fad]">{filteredRegions[0].name}</strong> • {effectiveDays} Days</>
+                  )}
+                </span>
+                {onQuickGenerate && (
+                  <button
+                    onClick={() => onQuickGenerate(buildQuickPrefs(filteredRegions[0]))}
+                    className="px-3.5 py-1.5 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white font-extrabold flex items-center space-x-1.5 shadow-xs transition-all"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Generate {effectiveDays}-Day {filteredRegions[0].name} Plan Now</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => openWizardForRegion(filteredRegions[0])}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold hover:border-[#007fad] transition-colors"
+                >
+                  Customize Details
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Trivago Popular Categories Pills */}
@@ -514,7 +657,7 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onOpenTripWizard(region.id);
+                        openWizardForRegion(region);
                       }}
                       className="w-full py-2.5 px-4 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white font-extrabold text-xs shadow-xs flex items-center justify-center space-x-1.5 transition-all group-hover:scale-[1.02] active:scale-98"
                     >
@@ -627,7 +770,7 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onOpenTripWizard(region.id);
+                        openWizardForRegion(region);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-extrabold flex items-center space-x-1"
                     >
@@ -736,9 +879,9 @@ export const YatraHero: React.FC<YatraHeroProps> = ({
                 </button>
                 <button
                   onClick={() => {
-                    const stateId = selectedStateModal.id;
+                    const reg = selectedStateModal;
                     setSelectedStateModal(null);
-                    onOpenTripWizard(stateId);
+                    openWizardForRegion(reg);
                   }}
                   className="px-6 py-2.5 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-black shadow-md flex items-center space-x-1.5 active:scale-98"
                 >
