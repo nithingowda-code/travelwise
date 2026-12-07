@@ -372,13 +372,111 @@ function resolvePlaceCoordinates(
 }
 
 /**
+ * Verified landmark-specific Wikimedia Commons / Unsplash photographs
+ * mapped by place keyword so synthesized places across all 36 states & UTs
+ * display authentic spot photography without repeating images.
+ */
+const SPOT_IMAGE_CATALOG: { keyword: string; image: string; credit: string }[] = [
+  { keyword: 'tirupati', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tirumala_Venkateswara_temple_entrance_09062015.JPG?width=1000', credit: 'Wikimedia Commons / Tirumala Temple' },
+  { keyword: 'gandikota', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gandikota_Canyon.jpg?width=1000', credit: 'Wikimedia Commons / Gandikota Canyon' },
+  { keyword: 'tawang', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/TawangMonastery-ArunachalPradesh-1.jpg?width=1000', credit: 'Wikimedia Commons / Tawang Monastery' },
+  { keyword: 'ziro', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ziro_Valley_View.jpg?width=1000', credit: 'Wikimedia Commons / Ziro Valley' },
+  { keyword: 'kaziranga', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rhino_at_Kaziranga.jpg?width=1000', credit: 'Wikimedia Commons / Kaziranga Rhino' },
+  { keyword: 'kamakhya', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kamakhya_Temple,_Guwahati.jpg?width=1000', credit: 'Wikimedia Commons / Kamakhya Temple Guwahati' },
+  { keyword: 'mahabodhi', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mahabodhi_temple_complex,_Bodhgaya_03.jpg?width=1000', credit: 'Wikimedia Commons / Bodh Gaya' },
+  { keyword: 'chitrakote', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Chitrakote_Falls.jpg?width=1000', credit: 'Wikimedia Commons / Chitrakote Falls' },
+  { keyword: 'rann of kutch', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rann_of_Kutch.jpg?width=1000', credit: 'Wikimedia Commons / Rann of Kutch' },
+  { keyword: 'statue of unity', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Statue_of_Unity.jpg?width=1000', credit: 'Wikimedia Commons / Statue of Unity' },
+  { keyword: 'kurukshetra', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Brahma_Sarovar,_Kurukshetra.jpg?width=1000', credit: 'Wikimedia Commons / Brahma Sarovar' },
+  { keyword: 'sultanpur', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sultanpur_National_Park,_Haryana.JPG?width=1000', credit: 'Wikimedia Commons / Sultanpur Sanctuary' },
+  { keyword: 'shimla', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ridge_shimla.jpg?width=1000', credit: 'Wikimedia Commons / Shimla Ridge' },
+  { keyword: 'tirthan', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tirthan_River,_Himachal_Pradesh.jpeg?width=1000', credit: 'Wikimedia Commons / Tirthan River' },
+  { keyword: 'baidyanath', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Baidyanath_Dham_Deoghar.jpg?width=1000', credit: 'Wikimedia Commons / Baidyanath Deoghar' },
+  { keyword: 'hundru', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hundru_Falls,_Jharkhand,_India_4.jpg?width=1000', credit: 'Wikimedia Commons / Hundru Falls' },
+  { keyword: 'mysuru', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mysore_Palace,_Mysore,_Karnataka.jpg?width=1000', credit: 'Wikimedia Commons / Mysuru Palace' },
+  { keyword: 'khajuraho', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Khajuraho-Lakshmana_temple.JPG?width=1000', credit: 'Wikimedia Commons / Khajuraho Temple' },
+  { keyword: 'gateway of india', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gateway_of_India_-Mumbai.jpg?width=1000', credit: 'Wikimedia Commons / Gateway of India' },
+  { keyword: 'loktak', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Loktak_Lake_Manipur_01.jpg?width=1000', credit: 'Wikimedia Commons / Loktak Lake' },
+  { keyword: 'nohkalikai', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nohkalikai_Falls_Cherrapunji.JPG?width=1000', credit: 'Wikimedia Commons / Nohkalikai Falls' },
+  { keyword: 'vantawng', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vantawng_Falls,_Mizoram.jpg?width=1000', credit: 'Wikimedia Commons / Vantawng Falls' },
+  { keyword: 'hornbill', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hornbill_Festival,_Pix_by_Vikramjit_Kakati.jpg?width=1000', credit: 'Wikimedia Commons / Hornbill Festival' },
+  { keyword: 'konark', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Konark_Sun_Temple_-_Odisha.jpg?width=1000', credit: 'Wikimedia Commons / Konark Sun Temple' },
+  { keyword: 'golden temple', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Temple_Harmandir_Sahib_Amritsar.jpg?width=1000', credit: 'Wikimedia Commons / Golden Temple' },
+  { keyword: 'bundi', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Garh_Palace_and_Taragarh_Fort,_Bundi_2011-12-26_EK_II.jpg?width=1000', credit: 'Wikimedia Commons / Garh Palace Bundi' },
+  { keyword: 'gurudongmar', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Gurudongmar_Lake_sikkim.jpg?width=1000', credit: 'Wikimedia Commons / Gurudongmar Lake' },
+  { keyword: 'meenakshi', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Meenakshi_Temple.jpg?width=1000', credit: 'Wikimedia Commons / Meenakshi Temple' },
+  { keyword: 'charminar', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Charminar_Hyderabad_Telangana.jpg?width=1000', credit: 'Wikimedia Commons / Charminar Hyderabad' },
+  { keyword: 'ujjayanta', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/UJJAYANTA_PALACE.jpg?width=1000', credit: 'Wikimedia Commons / Ujjayanta Palace' },
+  { keyword: 'neermahal', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Neer_Mahal_Palace,_Tripura.jpg?width=1000', credit: 'Wikimedia Commons / Neermahal Tripura' },
+  { keyword: 'taj mahal', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_in_Agra_India.jpg?width=1000', credit: 'Wikimedia Commons / Taj Mahal Agra' },
+  { keyword: 'rishikesh', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rishikesh-Lakshman_Jhula_by_Kaustubh_Nayyar.jpg?width=1000', credit: 'Wikimedia Commons / Rishikesh Ganga' },
+  { keyword: 'victoria memorial', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Victoria_memorial_kolkata.jpg?width=1000', credit: 'Wikimedia Commons / Victoria Memorial Kolkata' },
+  { keyword: 'radhanagar', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Radhanagar_Beach,_Havelock_Island,_Andaman,_India.jpg?width=1000', credit: 'Wikimedia Commons / Radhanagar Beach' },
+  { keyword: 'qutub', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Qutub_minar,Delhi.JPG?width=1000', credit: 'Wikimedia Commons / Qutub Minar Delhi' },
+  { keyword: 'dal lake', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Shikara_Dal_Lake.jpg?width=1000', credit: 'Wikimedia Commons / Dal Lake Srinagar' },
+  { keyword: 'pangong', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/A_panoramic_view_of_the_Pangong_Tso_lake,_in_Ladakh.jpg?width=1000', credit: 'Wikimedia Commons / Pangong Tso' },
+  { keyword: 'bangaram', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bangaram_Island,_Lakshadweep_20160325-_DSC1780.jpg?width=1000', credit: 'Wikimedia Commons / Bangaram Island' },
+  { keyword: 'auroville', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Auroville_-_Matrimandir.jpg?width=1000', credit: 'Wikimedia Commons / Auroville Matrimandir' },
+  { keyword: 'divar', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Church_of_Our_Lady_of_Compassion_is_located_in_the_village_of_Piedade;_in_Divar_island.jpg?width=1000', credit: 'Wikimedia Commons / Divar Island Goa' },
+  { keyword: 'arambol', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/India_Goa_Arambol_Beach.jpg?width=1000', credit: 'Wikimedia Commons / Arambol Goa' },
+  { keyword: 'palolem', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Palolem_beach.jpg?width=1000', credit: 'Wikimedia Commons / Palolem Goa' },
+  { keyword: 'aguada', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fort_Aguada,_Goa!.jpg?width=1000', credit: 'Wikimedia Commons / Fort Aguada Goa' },
+];
+
+const UNIQUE_FALLBACK_IMAGES: { image: string; credit: string }[] = [
+  { image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Incredible India' },
+  { image: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Indian Heritage' },
+  { image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / India Landmarks' },
+  { image: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Himalayan Lakes' },
+  { image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Coastal India' },
+  { image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Mountain Valleys' },
+  { image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Alpine Night Skies' },
+  { image: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Tropical Shores' },
+  { image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Heritage Forts' },
+  { image: 'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?auto=format&fit=crop&w=1000&q=80', credit: 'Unsplash / Eastern Himalayas' },
+];
+
+function resolveUniqueSpotImage(
+  placeName: string,
+  region: IndiaRegion,
+  index: number,
+  usedImages?: Set<string>
+): { image: string; credit: string } {
+  const lower = placeName.toLowerCase();
+
+  for (const entry of SPOT_IMAGE_CATALOG) {
+    if (lower.includes(entry.keyword) && (!usedImages || !usedImages.has(entry.image))) {
+      usedImages?.add(entry.image);
+      return { image: entry.image, credit: entry.credit };
+    }
+  }
+
+  if (!usedImages || !usedImages.has(region.image)) {
+    usedImages?.add(region.image);
+    return { image: region.image, credit: region.imageCredit };
+  }
+
+  for (let offset = 0; offset < UNIQUE_FALLBACK_IMAGES.length; offset++) {
+    const candidate = UNIQUE_FALLBACK_IMAGES[(index + offset) % UNIQUE_FALLBACK_IMAGES.length];
+    if (!usedImages.has(candidate.image)) {
+      usedImages.add(candidate.image);
+      return candidate;
+    }
+  }
+
+  const fallback = UNIQUE_FALLBACK_IMAGES[index % UNIQUE_FALLBACK_IMAGES.length];
+  return fallback;
+}
+
+/**
  * Build a complete YatraDestination object from a place label & IndiaRegion metadata.
  */
 export function buildSynthesizedDestination(
   placeName: string,
   region: IndiaRegion,
   isOffbeat: boolean,
-  index: number
+  index: number,
+  usedImages?: Set<string>
 ): YatraDestination {
   const cleanTitle = placeName.replace(/\s*\([^)]*\)/g, '').trim();
   const category = inferCategory(placeName, region.zone);
@@ -388,6 +486,7 @@ export function buildSynthesizedDestination(
 
   const hash = cleanTitle.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const baseTemp = isMountain ? 12 + (hash % 8) : 25 + (hash % 7);
+  const spotPhoto = resolveUniqueSpotImage(placeName, region, index, usedImages);
 
   return {
     id: `${region.id}-dyn-${index}-${cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
@@ -399,8 +498,8 @@ export function buildSynthesizedDestination(
     category,
     isOffbeat,
     coordinates: coords,
-    image: region.image,
-    imageCredit: region.imageCredit,
+    image: spotPhoto.image,
+    imageCredit: spotPhoto.credit,
     crowdLevel: isOffbeat ? 'low' : 'moderate',
     crowdScore: isOffbeat ? 18 + (hash % 15) : 55 + (hash % 25),
     bestTimeOfDay: isOffbeat
@@ -500,12 +599,14 @@ export function buildSynthesizedDestination(
 export function getDestinationsForStates(stateIds: string[]): YatraDestination[] {
   const result: YatraDestination[] = [];
   const seenNames = new Set<string>();
+  const usedImages = new Set<string>();
 
   // 1. Add all hand-curated YATRA_DESTINATIONS for the chosen states
   const curated = YATRA_DESTINATIONS.filter(d => stateIds.includes(d.stateId));
   for (const dest of curated) {
     result.push(dest);
     seenNames.add(dest.name.toLowerCase());
+    usedImages.add(dest.image);
   }
 
   // 2. Supplement with ALL_INDIA_REGIONS places for each selected state so every state has at least 6+ stops
@@ -520,7 +621,7 @@ export function getDestinationsForStates(stateIds: string[]): YatraDestination[]
         r => r.stateId === stateId && r.name.toLowerCase().includes(firstWord)
       );
       if (!alreadyCovered && !seenNames.has(place.toLowerCase())) {
-        result.push(buildSynthesizedDestination(place, region, false, idx++));
+        result.push(buildSynthesizedDestination(place, region, false, idx++, usedImages));
         seenNames.add(place.toLowerCase());
       }
     });
@@ -531,7 +632,7 @@ export function getDestinationsForStates(stateIds: string[]): YatraDestination[]
         r => r.stateId === stateId && r.name.toLowerCase().includes(firstWord)
       );
       if (!alreadyCovered && !seenNames.has(place.toLowerCase())) {
-        result.push(buildSynthesizedDestination(place, region, true, idx++));
+        result.push(buildSynthesizedDestination(place, region, true, idx++, usedImages));
         seenNames.add(place.toLowerCase());
       }
     });

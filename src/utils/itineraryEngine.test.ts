@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_INDIA_REGIONS } from '../data/indiaRegions';
+import { YATRA_DESTINATIONS } from '../data/yatraDestinations';
 import { TripWizardPreferences } from '../types/yatra';
-import { findMatchingRegions, resolveCityCoordinates } from './destinationResolver';
+import { findMatchingRegions, getDestinationsForStates, resolveCityCoordinates } from './destinationResolver';
 import { generateYatraItinerary } from './itineraryEngine';
 
 function createBasePrefs(overrides: Partial<TripWizardPreferences> = {}): TripWizardPreferences {
@@ -102,5 +103,19 @@ describe('Destination resolution & itinerary engine', () => {
     const mumbai = resolveCityCoordinates('Mumbai', [0, 0]);
     expect(mumbai[0]).toBeCloseTo(19.076, 2);
     expect(mumbai[1]).toBeCloseTo(72.8777, 2);
+  });
+
+  it('uses unique, non-repeating landmark images across all 36 states, 26 curated spots, and per-state destinations', () => {
+    const regionImages = ALL_INDIA_REGIONS.map((r) => r.image);
+    expect(new Set(regionImages).size).toBe(ALL_INDIA_REGIONS.length);
+
+    const curatedImages = YATRA_DESTINATIONS.map((d) => d.image);
+    expect(new Set(curatedImages).size).toBe(YATRA_DESTINATIONS.length);
+
+    ALL_INDIA_REGIONS.forEach((region) => {
+      const stateDests = getDestinationsForStates([region.id]);
+      const stateImgSet = new Set(stateDests.map((d) => d.image));
+      expect(stateImgSet.size).toBe(stateDests.length);
+    });
   });
 });
