@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import { GeneratedYatraPlan, YatraDestination } from '../types/yatra';
 import { resolveCityCoordinates } from '../utils/destinationResolver';
+import { Language, TRANSLATIONS } from '../utils/translations';
+import { localizeCityName } from '../utils/localizedItinerary';
 import { 
   Navigation, 
   MapPin, 
@@ -24,6 +26,7 @@ interface RouteMapHubProps {
   plan: GeneratedYatraPlan;
   allDestinations: YatraDestination[];
   onOpenPhotoModal: (dest: YatraDestination) => void;
+  lang: Language;
 }
 
 interface RouteStop {
@@ -42,8 +45,11 @@ interface RouteStop {
 export const RouteMapHub: React.FC<RouteMapHubProps> = ({
   plan,
   allDestinations,
-  onOpenPhotoModal
+  onOpenPhotoModal,
+  lang
 }) => {
+  const t = TRANSLATIONS[lang];
+  const localizedStartCity = localizeCityName(plan.preferences.startCity, lang);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const routePolylineRef = useRef<L.Polyline | null>(null);
@@ -73,9 +79,9 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     // Stop 0: Start City
     stops.push({
       stopNumber: 0,
-      label: `Start: ${plan.preferences.startCity}`,
-      placeName: `${plan.preferences.startCity} (Point of Origin)`,
-      cityName: plan.preferences.startCity,
+      label: `${t.startPointLabel}: ${localizedStartCity}`,
+      placeName: `${localizedStartCity} (${t.originSuffix})`,
+      cityName: localizedStartCity,
       coordinates: startCityCoords,
       isOrigin: true
     });
@@ -87,13 +93,13 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
       if (morningDest) {
         stops.push({
           stopNumber: counter++,
-          label: `Stop ${counter - 1}: ${morningDest.name}`,
+          label: `${t.stopWord} ${counter - 1}: ${morningDest.name}`,
           destination: morningDest,
           placeName: morningDest.name,
           cityName: morningDest.cityOrDistrict,
           coordinates: morningDest.coordinates,
           dayNumber: day.dayNumber,
-          timeSlot: 'Morning'
+          timeSlot: t.morningShort
         });
       }
 
@@ -102,13 +108,13 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
       if (eveningDest && eveningDest.id !== morningDest?.id) {
         stops.push({
           stopNumber: counter++,
-          label: `Stop ${counter - 1}: ${eveningDest.name}`,
+          label: `${t.stopWord} ${counter - 1}: ${eveningDest.name}`,
           destination: eveningDest,
           placeName: eveningDest.name,
           cityName: eveningDest.cityOrDistrict,
           coordinates: eveningDest.coordinates,
           dayNumber: day.dayNumber,
-          timeSlot: 'Evening'
+          timeSlot: t.eveningShort
         });
       }
     });
@@ -116,15 +122,15 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     // Final Return Stop
     stops.push({
       stopNumber: counter,
-      label: `Return: ${plan.preferences.startCity}`,
-      placeName: `Return to ${plan.preferences.startCity}`,
-      cityName: plan.preferences.startCity,
+      label: `${t.returnPointLabel}: ${localizedStartCity}`,
+      placeName: `${t.returnPrefix} ${localizedStartCity}`,
+      cityName: localizedStartCity,
       coordinates: startCityCoords,
       isReturn: true
     });
 
     return stops;
-  }, [plan, startCityCoords]);
+  }, [plan, startCityCoords, localizedStartCity, t.startPointLabel, t.originSuffix, t.stopWord, t.morningShort, t.eveningShort, t.returnPointLabel, t.returnPrefix]);
 
   // 3. Construct Multi-Stop Google Maps Route URL for all visited places
   const multiStopGoogleMapsUrl = useMemo(() => {
@@ -341,17 +347,17 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Top Banner with Direct Google Maps Route Button */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#007fad] via-[#0a1128] to-[#0a1128] text-white border border-slate-700/40 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-[#0c3f59]/90 via-slate-950/85 to-slate-950/90 backdrop-blur-2xl text-white border border-white/15 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center space-x-2 text-sky-300 text-xs font-black uppercase tracking-wider mb-1">
             <Route className="w-4 h-4 text-emerald-400" />
-            <span>Interactive Google Maps Route & Circuit Hub</span>
+            <span>{t.routeHubEyebrow}</span>
           </div>
           <h2 className="text-2xl font-black tracking-tight">
-            All Visited Places & Road Driving Routes
+            {t.routeHubTitle}
           </h2>
           <p className="text-xs text-sky-100/90 mt-1 max-w-xl leading-relaxed">
-            Every destination is connected with realistic highway routes, turn-by-turn driving hours, road conditions, and 1-tap Google Maps GPS navigation links.
+            {t.routeHubSubtitle}
           </p>
         </div>
 
@@ -361,10 +367,10 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
             href={multiStopGoogleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-3 rounded-2xl bg-[#ea6b00] hover:bg-[#d55f00] text-white font-black text-xs sm:text-sm flex items-center space-x-2 shadow-md transition-all hover:scale-105 active:scale-98"
+            className="px-5 py-3 rounded-2xl bg-sky-600/90 hover:bg-sky-500/90 border border-sky-400/25 text-white font-semibold text-xs sm:text-sm flex items-center space-x-2 shadow-md transition-all"
           >
             <Compass className="w-4 h-4 text-white" />
-            <span>Open All Stops in Google Maps</span>
+            <span>{t.allStopsRoute}</span>
             <ExternalLink className="w-3.5 h-3.5 ml-1" />
           </a>
         </div>
@@ -380,12 +386,12 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
           <div className="pointer-events-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 flex items-center space-x-3 text-xs font-bold text-slate-800 dark:text-slate-100">
             <div className="flex items-center space-x-1.5">
               <span className="w-3 h-3 rounded-full bg-teal-500 inline-block" />
-              <span>Visited Route ({visitedStops.length - 2} Stops)</span>
+              <span>{t.visitedRouteLabel} ({visitedStops.length - 2} {t.stopsWord})</span>
             </div>
             <span className="text-slate-300 dark:text-slate-700">|</span>
             <div className="flex items-center space-x-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" />
-              <span>All Regional Places</span>
+              <span>{t.allRegionalPlaces}</span>
             </div>
           </div>
 
@@ -396,13 +402,12 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
               onClick={() => setMapType(mapType === 'street' ? 'satellite' : 'street')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all ${
                 mapType === 'satellite'
-                  ? 'bg-[#007fad] text-white shadow-sm'
+                  ? 'bg-sky-600 text-white shadow-sm'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
-              title="Toggle Google Maps Satellite / Street View"
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>{mapType === 'satellite' ? 'Google Satellite' : 'Google Maps'}</span>
+              <span>{mapType === 'satellite' ? t.googleSatellite : t.googleMapsLabel}</span>
             </button>
 
             {/* Toggle Show All Places */}
@@ -413,17 +418,15 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
                   ? 'bg-teal-600 text-white shadow-sm'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
-              title="Toggle connector routes to all other attractions in the state"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{showAllPlaces ? 'Routes to All Places: ON' : 'All Places: OFF'}</span>
+              <span>{showAllPlaces ? t.routesToAllOn : t.routesToAllOff}</span>
             </button>
 
             {/* Recenter Route */}
             <button
               onClick={handleRecenterRoute}
               className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              title="Fit entire route on screen"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -438,11 +441,9 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
         {selectedStop && selectedStop.destination && (
           <div className="absolute bottom-5 left-5 right-5 sm:right-auto sm:w-96 z-20 pointer-events-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-4 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 animate-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-start space-x-3.5">
-              {/* Photo with Click to Enlarge */}
               <div 
                 className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 shadow-md cursor-pointer group"
                 onClick={() => onOpenPhotoModal(selectedStop.destination!)}
-                title="Click to view authentic original photograph"
               >
                 <img
                   src={selectedStop.destination.image}
@@ -454,13 +455,12 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
                 </div>
               </div>
 
-              {/* Stop Meta */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                     selectedStop.destination.isOffbeat ? 'bg-emerald-500 text-white' : 'bg-teal-600 text-white'
                   }`}>
-                    {selectedStop.destination.isOffbeat ? 'Offbeat Gem' : 'Famous Sight'}
+                    {selectedStop.destination.isOffbeat ? t.offbeatGem : t.famousSight}
                   </span>
                   <button
                     onClick={() => setSelectedStop(null)}
@@ -485,14 +485,14 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
                     className="flex-1 py-1.5 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold text-center flex items-center justify-center space-x-1 transition-colors"
                   >
                     <Navigation className="w-3 h-3" />
-                    <span>Navigate (Google Maps)</span>
+                    <span>{t.navigateGoogleMaps}</span>
                   </a>
 
                   <button
                     onClick={() => onOpenPhotoModal(selectedStop.destination!)}
                     className="py-1.5 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    View Photo
+                    {t.viewPhoto}
                   </button>
                 </div>
               </div>
@@ -503,61 +503,60 @@ export const RouteMapHub: React.FC<RouteMapHubProps> = ({
       </div>
 
       {/* Day-by-Day Turn-by-Turn Road Legs & Driving Times */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md space-y-4">
-        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+      <div className="p-6 rounded-3xl bg-stone-50/82 dark:bg-slate-900/68 backdrop-blur-2xl border border-stone-300/60 dark:border-white/12 shadow-xl space-y-4">
+        <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-300">
           <Car className="w-4 h-4" />
-          <span>Turn-by-Turn Route Legs & Travel Times</span>
+          <span>{t.routeLegsEyebrow}</span>
         </div>
         <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
-          Detailed Driving Segments Across All Visited Stops
+          {t.routeLegsTitle}
         </h3>
 
         <div className="space-y-3">
-          {plan.days.map((day, dIdx) => {
+          {plan.days.map((day) => {
             const morningDest = day.slots[0]?.destination;
             const eveningDest = day.slots[2]?.destination;
 
             const originParam = morningDest
               ? `${morningDest.coordinates[0]},${morningDest.coordinates[1]}`
-              : encodeURIComponent(`${day.travelRoute.from}, ${day.stateName}, India`);
+              : encodeURIComponent(`${day.travelRoute.from}, ${day.stateName}`);
             const destParam = eveningDest
               ? `${eveningDest.coordinates[0]},${eveningDest.coordinates[1]}`
-              : encodeURIComponent(`${day.travelRoute.to}, ${day.stateName}, India`);
+              : encodeURIComponent(`${day.travelRoute.to}, ${day.stateName}`);
             const googleMapsLegUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}&travelmode=driving`;
 
             return (
               <div 
                 key={day.dayNumber}
-                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800 hover:border-[#007fad] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-800/70 hover:border-sky-400 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="flex items-center space-x-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-sm">
-                    D{day.dayNumber}
+                  <div className="w-9 h-9 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-sm">
+                    {day.dayNumber}
                   </div>
 
                   <div>
                     <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                      {day.date} • Segment Route
+                      {day.date} • {t.segmentRoute}
                     </div>
                     <div className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                       {day.travelRoute.from} ➔ {day.travelRoute.to}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      🛣️ {day.travelRoute.distanceKm} km • ~{day.travelRoute.estimatedDrivingHours} hours driving • {day.travelRoute.roadCondition}
+                      {day.travelRoute.distanceKm} {t.kmUnit} • ~{day.travelRoute.estimatedDrivingHours} {t.hoursDriving} • {day.travelRoute.roadCondition}
                     </div>
                   </div>
                 </div>
 
-                {/* Direct Google Maps Navigation Button */}
                 <div className="flex items-center space-x-2 shrink-0">
                   <a
                     href={googleMapsLegUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs hover:border-teal-500 flex items-center space-x-1.5 transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs hover:border-sky-400 flex items-center space-x-1.5 transition-colors shadow-sm"
                   >
-                    <Compass className="w-3.5 h-3.5 text-teal-600" />
-                    <span>Open Leg in Google Maps</span>
+                    <Compass className="w-3.5 h-3.5 text-sky-500" />
+                    <span>{t.openLegMaps}</span>
                     <ExternalLink className="w-3 h-3 text-slate-400" />
                   </a>
                 </div>

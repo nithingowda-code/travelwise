@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   TripWizardPreferences, 
   GeneratedYatraPlan,
@@ -6,6 +6,9 @@ import {
 } from './types/yatra';
 import { generateYatraItinerary, swapTimeSlotActivity } from './utils/itineraryEngine';
 import { Language, TRANSLATIONS } from './utils/translations';
+import { getLocalizedRegion } from './utils/localizedRegions';
+import { getLocalizedDestination, localizePlan } from './utils/localizedItinerary';
+import { fetchRegionWeather, translateWmoCode } from './utils/weatherService';
 import { Navbar } from './components/Navbar';
 import { YatraHero } from './components/YatraHero';
 import { TripWizardModal, WizardInitialOptions } from './components/TripWizardModal';
@@ -15,29 +18,32 @@ import { BudgetEstimator } from './components/BudgetEstimator';
 import { ChecklistsView } from './components/ChecklistsView';
 import { EmergencyModeModal } from './components/EmergencyModeModal';
 import { PhotoModal } from './components/PhotoModal';
+import { AmbientPlaceBackdrop, ActiveBackdropPlace } from './components/AmbientPlaceBackdrop';
+import { YatraLogo } from './components/YatraLogo';
 import { getDestinationsForStates } from './utils/destinationResolver';
-import { IndiaRegion, ALL_INDIA_REGIONS } from './data/indiaRegions';
+import { ALL_INDIA_REGIONS } from './data/indiaRegions';
 import { 
   Sparkles, 
-  Download, 
   Share2, 
-  RotateCcw, 
   CheckCircle2, 
   Compass, 
-  MapPin, 
-  IndianRupee, 
   Printer, 
-  Calendar,
-  Layers,
-  ArrowRight,
   Route
 } from 'lucide-react';
 
 export function App() {
-  // Navigation & Theme
+  // Navigation & Theme (default to atmospheric dark glass so there is no harsh white background)
   const [activeTab, setActiveTab] = useState<'explore' | 'itinerary' | 'routes' | 'budget' | 'checklists'>('explore');
   const [lang, setLang] = useState<Language>('en');
-  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [darkMode, setDarkMode] = useState<boolean>(true);
+  const [activeBackdrop, setActiveBackdrop] = useState<ActiveBackdropPlace>(() => ({
+    id: ALL_INDIA_REGIONS[0].id,
+    title: ALL_INDIA_REGIONS[0].name,
+    subtitle: `${ALL_INDIA_REGIONS[0].capital} • ${ALL_INDIA_REGIONS[0].zone} India`,
+    zone: ALL_INDIA_REGIONS[0].zone,
+    image: ALL_INDIA_REGIONS[0].image,
+    credit: ALL_INDIA_REGIONS[0].imageCredit,
+  }));
 
   // Modals
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
@@ -98,6 +104,85 @@ export function App() {
     }
   }, [darkMode]);
 
+  const hydratePlanWithLiveWeather = async (planToHydrate: GeneratedYatraPlan) => {
+    const primaryStateId = planToHydrate.days[0]?.slots[0]?.destination.stateId;
+    const region = ALL_INDIA_REGIONS.find(r => r.id === primaryStateId);
+    if (!region) return;
+
+    const live = await fetchRegionWeather(region);
+    if (!live.daily || live.daily.length === 0) return;
+
+    setCurrentPlan(prev => {
+      if (prev.id !== planToHydrate.id) return prev;
+      return {
+        ...prev,
+        days: prev.days.map((day, idx) => {
+          const forecast = live.daily![idx % live.daily!.length];
+          const cond = translateWmoCode(forecast.weatherCode, 'en');
+          const suitability = Math.max(45, Math.min(98, 96 - Math.round(forecast.rainProb * 0.45)));
+          return {
+            ...day,
+            weather: {
+              ...day.weather,
+              tempMin: forecast.tempMin,
+              tempMax: forecast.tempMax,
+              tempCurrent: idx === 0 ? live.tempCurrent : Math.round((forecast.tempMin + forecast.tempMax) / 2),
+              condition: cond,
+              rainProb: forecast.rainProb,
+              windKmh: forecast.windMax,
+              suitabilityScore: suitability,
+              status: 'Live',
+              source: 'Open-Meteo Live Forecast',
+            },
+          };
+        }),
+      };
+    });
+  };
+
+  const initialPlanId = currentPlan.id;
+  const initialStateId = currentPlan.days[0]?.slots[0]?.destination.stateId;
+
+  useEffect(() => {
+    const region = ALL_INDIA_REGIONS.find(r => r.id === initialStateId);
+    if (!region) return;
+    let cancelled = false;
+
+    fetchRegionWeather(region).then(live => {
+      if (cancelled || !live.daily || live.daily.length === 0) return;
+      setCurrentPlan(prev => {
+        if (prev.id !== initialPlanId) return prev;
+        return {
+          ...prev,
+          days: prev.days.map((day, idx) => {
+            const forecast = live.daily![idx % live.daily!.length];
+            const cond = translateWmoCode(forecast.weatherCode, 'en');
+            const suitability = Math.max(45, Math.min(98, 96 - Math.round(forecast.rainProb * 0.45)));
+            return {
+              ...day,
+              weather: {
+                ...day.weather,
+                tempMin: forecast.tempMin,
+                tempMax: forecast.tempMax,
+                tempCurrent: idx === 0 ? live.tempCurrent : Math.round((forecast.tempMin + forecast.tempMax) / 2),
+                condition: cond,
+                rainProb: forecast.rainProb,
+                windKmh: forecast.windMax,
+                suitabilityScore: suitability,
+                status: 'Live',
+                source: 'Open-Meteo Live Forecast',
+              },
+            };
+          }),
+        };
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialPlanId, initialStateId]);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -117,24 +202,40 @@ export function App() {
   const handleGeneratePlan = (prefs: TripWizardPreferences) => {
     const newPlan = generateYatraItinerary(prefs);
     setCurrentPlan(newPlan);
+    hydratePlanWithLiveWeather(newPlan);
+    const localizedGenerated = localizePlan(newPlan, lang);
+    const firstDest = localizedGenerated.days[0]?.slots[0]?.destination;
+    if (firstDest) {
+      const region = ALL_INDIA_REGIONS.find(r => r.id === firstDest.stateId);
+      setActiveBackdrop({
+        id: firstDest.id,
+        regionId: region?.id,
+        title: firstDest.name,
+        subtitle: `${firstDest.cityOrDistrict}, ${firstDest.stateName}`,
+        zone: region?.zone,
+        image: firstDest.image,
+        credit: firstDest.imageCredit,
+      });
+    }
     setActiveTab('itinerary');
-    showToast(`✓ Generated ${newPlan.totalDays}-Day ${newPlan.title}!`);
+    showToast(`✓ ${TRANSLATIONS[lang].toastCraftedPrefix} ${localizedGenerated.title}`);
   };
 
   const handleSwapWeatherSlot = (dayNumber: number, slotIndex: number) => {
     const updated = swapTimeSlotActivity(currentPlan, dayNumber, slotIndex);
     setCurrentPlan(updated);
-    showToast(`✓ Swapped activity for bad weather backup on Day ${dayNumber}!`);
+    showToast(`✓ ${TRANSLATIONS[lang].toastSwappedPrefix} ${dayNumber}`);
   };
 
   const handleOpenPhoto = (dest: YatraDestination) => {
+    const locDest = getLocalizedDestination(dest, lang);
     setPhotoModalData({
       isOpen: true,
-      photoUrl: dest.image,
-      title: dest.name,
-      location: `${dest.cityOrDistrict}, ${dest.stateName}`,
-      credit: dest.imageCredit,
-      coordinates: dest.coordinates,
+      photoUrl: locDest.image,
+      title: locDest.name,
+      location: `${locDest.cityOrDistrict}, ${locDest.stateName}`,
+      credit: locDest.imageCredit,
+      coordinates: locDest.coordinates,
     });
   };
 
@@ -145,14 +246,29 @@ export function App() {
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
-      showToast('✓ Shareable trip link copied to clipboard!');
+      showToast(`✓ ${TRANSLATIONS[lang].toastShared}`);
     }
   };
 
   const t = TRANSLATIONS[lang];
+  const localizedPlan = useMemo(() => localizePlan(currentPlan, lang), [currentPlan, lang]);
+  const resolvedBackdrop = useMemo(() => {
+    if (!activeBackdrop.regionId) return activeBackdrop;
+    const region = ALL_INDIA_REGIONS.find(r => r.id === activeBackdrop.regionId);
+    if (!region) return activeBackdrop;
+    const loc = getLocalizedRegion(region, lang);
+    return {
+      ...activeBackdrop,
+      title: loc.name,
+      subtitle: `${loc.capital} • ${loc.zoneLabel}`,
+      credit: t.tagline,
+    };
+  }, [activeBackdrop, lang, t.tagline]);
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'dark bg-[#0a1128] text-slate-100' : 'bg-[#f5f6f8] text-slate-800'} transition-colors duration-200`}>
+    <div className={`relative min-h-screen ${darkMode ? 'dark text-slate-100' : 'text-stone-900'} transition-colors duration-300`}>
+      <AmbientPlaceBackdrop place={resolvedBackdrop} darkMode={darkMode} lang={lang} />
+      <div className="relative z-10 flex flex-col min-h-screen">
       
       {/* Navbar Header */}
       <Navbar
@@ -161,7 +277,7 @@ export function App() {
         onOpenWizard={() => handleOpenWizardWithState()}
         onOpenEmergencyMode={() => setEmergencyOpen(true)}
         lang={lang}
-        onToggleLang={() => setLang(lang === 'en' ? 'hi' : 'en')}
+        onChangeLang={setLang}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode(!darkMode)}
         hasPlan={!!currentPlan}
@@ -176,7 +292,7 @@ export function App() {
       )}
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* TAB 1: EXPLORE 36 STATES */}
         {activeTab === 'explore' && (
@@ -185,6 +301,7 @@ export function App() {
               onSelectState={(state) => handleOpenWizardWithState(state.id)}
               onOpenTripWizard={(stateOrOptions) => handleOpenWizardWithState(stateOrOptions)}
               onQuickGenerate={handleGeneratePlan}
+              onActivePlaceChange={setActiveBackdrop}
               lang={lang}
             />
           </div>
@@ -195,54 +312,56 @@ export function App() {
           <div className="space-y-6">
             
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="flex items-center space-x-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-                <Compass className="w-4 h-4 text-[#007fad]" />
-                <span>Active Journey: {currentPlan.title}</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-stone-50/80 dark:bg-slate-900/70 backdrop-blur-xl border border-stone-300/60 dark:border-white/15 shadow-lg">
+              <div className="flex items-center space-x-2 text-xs font-bold text-stone-700 dark:text-slate-200">
+                <Compass className="w-4 h-4 text-sky-400" />
+                <span>{t.activeJourney}: {localizedPlan.title}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setActiveTab('routes')}
-                  className="px-3.5 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 text-[#007fad] dark:text-sky-300 text-xs font-bold flex items-center space-x-1.5 hover:bg-sky-100 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-800 dark:text-sky-200 text-xs font-bold flex items-center space-x-1.5 hover:bg-sky-500/25 transition-colors"
                 >
-                  <Route className="w-3.5 h-3.5 text-[#007fad]" />
-                  <span>Show Routes & Map</span>
+                  <Route className="w-3.5 h-3.5 text-sky-400" />
+                  <span>{t.showRoutesMap}</span>
                 </button>
 
                 <button
                   onClick={handlePrint}
-                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-2xs"
+                  className="px-3.5 py-1.5 rounded-xl border border-stone-300/70 dark:border-white/15 bg-white/70 dark:bg-white/5 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-white dark:hover:bg-white/10 transition-colors"
                   title="Print or Save PDF"
                 >
-                  <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 shrink-0" />
+                  <Printer className="w-3.5 h-3.5 text-stone-500 dark:text-slate-300 shrink-0" />
                   <span>{t?.exportTrip || 'Export / Print PDF'}</span>
                 </button>
 
                 <button
                   onClick={handleShare}
-                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-2xs"
+                  className="px-3.5 py-1.5 rounded-xl border border-stone-300/70 dark:border-white/15 bg-white/70 dark:bg-white/5 text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 hover:bg-white dark:hover:bg-white/10 transition-colors"
                   title="Share Trip Link"
                 >
-                  <Share2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 shrink-0" />
+                  <Share2 className="w-3.5 h-3.5 text-stone-500 dark:text-slate-300 shrink-0" />
                   <span>{t?.shareTrip || 'Share Yatra Plan'}</span>
                 </button>
 
                 <button
                   onClick={() => handleOpenWizardWithState()}
-                  className="px-4 py-1.5 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white text-xs font-extrabold flex items-center space-x-1.5 transition-colors shadow-sm"
+                  className="px-4 py-1.5 rounded-xl bg-sky-600/90 hover:bg-sky-500/90 text-white border border-sky-400/30 text-xs font-semibold flex items-center space-x-1.5 transition-colors shadow-sm"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Modify Plan</span>
+                  <Sparkles className="w-3.5 h-3.5 text-sky-200" />
+                  <span>{t.modifyPlan}</span>
                 </button>
               </div>
             </div>
 
             <ItineraryView
-              plan={currentPlan}
+              plan={localizedPlan}
               onSwapWeatherSlot={handleSwapWeatherSlot}
               onOpenPhotoModal={handleOpenPhoto}
               onViewRouteOnMap={() => setActiveTab('routes')}
+              onActivePlaceChange={setActiveBackdrop}
+              lang={lang}
             />
           </div>
         )}
@@ -251,11 +370,12 @@ export function App() {
         {activeTab === 'routes' && (
           <div className="space-y-6">
             <RouteMapHub
-              plan={currentPlan}
+              plan={localizedPlan}
               allDestinations={getDestinationsForStates(
                 Array.from(new Set(currentPlan.days.map(d => d.slots[0].destination.stateId)))
-              )}
+              ).map(d => getLocalizedDestination(d, lang))}
               onOpenPhotoModal={handleOpenPhoto}
+              lang={lang}
             />
           </div>
         )}
@@ -263,14 +383,14 @@ export function App() {
         {/* TAB 4: BUDGET & EXPENSE ESTIMATOR */}
         {activeTab === 'budget' && (
           <div className="space-y-6">
-            <BudgetEstimator plan={currentPlan} />
+            <BudgetEstimator plan={localizedPlan} lang={lang} />
           </div>
         )}
 
         {/* TAB 5: PERMITS & PACKING CHECKLISTS */}
         {activeTab === 'checklists' && (
           <div className="space-y-6">
-            <ChecklistsView plan={currentPlan} />
+            <ChecklistsView plan={localizedPlan} lang={lang} />
           </div>
         )}
 
@@ -290,7 +410,8 @@ export function App() {
       <EmergencyModeModal
         isOpen={emergencyOpen}
         onClose={() => setEmergencyOpen(false)}
-        plan={currentPlan}
+        plan={localizedPlan}
+        lang={lang}
       />
 
       {/* Authentic Photo Viewer Lightbox Modal */}
@@ -302,55 +423,47 @@ export function App() {
         location={photoModalData.location}
         credit={photoModalData.credit}
         coordinates={photoModalData.coordinates}
+        lang={lang}
       />
 
-      {/* Trivago Style Footer */}
-      <footer className="mt-20 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a1128] py-12 text-xs text-slate-500 dark:text-slate-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      {/* Glass Footer */}
+      <footer className="mt-auto border-t border-stone-300/50 dark:border-white/10 bg-stone-50/75 dark:bg-slate-950/70 backdrop-blur-2xl py-10 text-xs text-stone-600 dark:text-slate-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-stone-300/40 dark:border-white/10">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0052D4] via-[#4364F7] to-[#00c6ff] p-[1.5px] shadow-xs">
-                <div className="w-full h-full rounded-[10px] bg-white dark:bg-[#0a1128] flex items-center justify-center">
-                  <span className="text-xs font-black bg-gradient-to-r from-[#0052D4] to-[#f59e0b] bg-clip-text text-transparent">Y</span>
-                </div>
-              </div>
-              <span className="text-2xl font-black tracking-tight select-none">
-                <span className="bg-gradient-to-r from-[#0052D4] via-[#0084d1] to-[#007fad] bg-clip-text text-transparent">ya</span>
-                <span className="text-[#f59e0b]">t</span>
-                <span className="bg-gradient-to-r from-[#ea580c] to-[#e11d48] bg-clip-text text-transparent">ra</span>
-              </span>
-              <span className="text-slate-300 dark:text-slate-700">|</span>
-              <span className="font-bold text-slate-700 dark:text-slate-300">
-                India Travel & Stay Meta-Search
+              <YatraLogo size="sm" />
+              <span className="text-stone-300 dark:text-slate-700">|</span>
+              <span className="font-semibold text-stone-700 dark:text-slate-300">
+                {t.tagline}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-xs font-semibold">
-              <a href="#explore" onClick={(e) => { e.preventDefault(); setActiveTab('explore'); }} className="hover:text-[#007fad] transition-colors">Stays & States</a>
-              <a href="#itinerary" onClick={(e) => { e.preventDefault(); setActiveTab('itinerary'); }} className="hover:text-[#007fad] transition-colors">Smart Itinerary</a>
-              <a href="#routes" onClick={(e) => { e.preventDefault(); setActiveTab('routes'); }} className="hover:text-[#007fad] transition-colors">Routes & Maps</a>
-              <a href="#budget" onClick={(e) => { e.preventDefault(); setActiveTab('budget'); }} className="hover:text-[#007fad] transition-colors">Budget Estimator</a>
-              <a href="#checklists" onClick={(e) => { e.preventDefault(); setActiveTab('checklists'); }} className="hover:text-[#007fad] transition-colors">Permits & Clearances</a>
+              <a href="#explore" onClick={(e) => { e.preventDefault(); setActiveTab('explore'); }} className="hover:text-sky-400 transition-colors">{t.navExplore}</a>
+              <a href="#itinerary" onClick={(e) => { e.preventDefault(); setActiveTab('itinerary'); }} className="hover:text-sky-400 transition-colors">{t.navItinerary}</a>
+              <a href="#routes" onClick={(e) => { e.preventDefault(); setActiveTab('routes'); }} className="hover:text-sky-400 transition-colors">{t.navRoutes}</a>
+              <a href="#budget" onClick={(e) => { e.preventDefault(); setActiveTab('budget'); }} className="hover:text-sky-400 transition-colors">{t.navBudget}</a>
+              <a href="#checklists" onClick={(e) => { e.preventDefault(); setActiveTab('checklists'); }} className="hover:text-sky-400 transition-colors">{t.navChecklists}</a>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-[11px]">
             <div>
-              © 2026 yatra — All rights reserved. Search and compare real travel stays across India.
+              {t.footerCopyright}
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <span>28 States & 8 Union Territories</span>
+              <span>{t.footerCoverage}</span>
               <span>•</span>
-              <span>Real-time Weather & Crowd Analytics</span>
+              <span>{t.footerWeatherCrowd}</span>
               <span>•</span>
-              <span className="text-[#007fad] font-bold">100% Genuine Places & Rates</span>
+              <span className="text-sky-600 dark:text-sky-300 font-semibold">{t.footerAtlasTag}</span>
             </div>
           </div>
 
         </div>
       </footer>
-
+      </div>
     </div>
   );
 }

@@ -1,67 +1,69 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --trivago-blue: #007fad;
-    --trivago-blue-dark: #00658a;
-    --trivago-orange: #ea6b00;
-    --trivago-red: #c0192d;
-    --trivago-bg: #f5f6f8;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, Cambria, serif;
+    --yatra-ocean: #0ea5e9;
+    --yatra-teal: #007fad;
+    --yatra-saffron: #f59e0b;
+    --yatra-terracotta: #ea580c;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f5f6f8;
-    color: #1a1a1a;
+    background-color: #f4efe6;
+    color: #1c1917;
     overflow-x: hidden;
   }
 
-  .dark body {
-    background-color: #0a1128;
+  .dark body,
+  html.dark body {
+    background-color: #080c16;
     color: #f1f5f9;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 }
 
-/* Trivago brand colors */
-.bg-trivago-blue {
-  background-color: #007fad;
-}
-.bg-trivago-blue:hover {
-  background-color: #00658a;
-}
-.text-trivago-blue {
-  color: #007fad;
-}
-.border-trivago-blue {
-  border-color: #007fad;
-}
-.bg-trivago-orange {
-  background-color: #ea6b00;
-}
-.text-trivago-orange {
-  color: #ea6b00;
-}
-.bg-trivago-red {
-  background-color: #c0192d;
-}
-.text-trivago-red {
-  color: #c0192d;
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
 }
 
-/* Trivago card shadow */
-.trivago-card {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+/* Human-crafted tactile glass cards */
+.trivago-card,
+.yatra-glass-card {
+  box-shadow: 0 10px 35px -10px rgba(2, 6, 23, 0.28);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
-.trivago-card:hover {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+
+.trivago-card:hover,
+.yatra-glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 45px -12px rgba(2, 6, 23, 0.45);
+}
+
+/* Subtle slow Ken Burns atmospheric drift for active backdrop */
+@keyframes backdrop-drift {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+}
+
+.animate-backdrop-drift {
+  animation: backdrop-drift 28s ease-in-out infinite;
 }
 
 /* Custom animations and styling */
@@ -96,7 +98,7 @@
 }
 
 .radar-sweep {
-  background: conic-gradient(from 0deg at 50% 50%, rgba(0, 127, 173, 0.3) 0deg, rgba(0, 127, 173, 0) 60deg, transparent 360deg);
+  background: conic-gradient(from 0deg at 50% 50%, rgba(14, 165, 233, 0.3) 0deg, rgba(14, 165, 233, 0) 60deg, transparent 360deg);
   animation: spin 3s linear infinite;
 }
 
@@ -111,18 +113,27 @@
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgba(15, 23, 42, 0.25);
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(148, 163, 184, 0.65);
+}
+
+/* Hide horizontal scrollbar on filter strips cleanly */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Leaflet container fixes */

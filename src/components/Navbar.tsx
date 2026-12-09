@@ -1,23 +1,22 @@
-import React from 'react';
-import { 
-  Compass, 
-  MapPin, 
-  CalendarDays, 
-  IndianRupee, 
-  ShieldAlert, 
-  Sparkles, 
-  Sun, 
-  Moon, 
-  Languages, 
-  Menu, 
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  CalendarDays,
+  IndianRupee,
+  ShieldAlert,
+  Sparkles,
+  Sun,
+  Moon,
+  Menu,
   X,
   FileCheck,
   Building2,
   Route,
   Globe,
-  SlidersHorizontal
+  ChevronDown,
+  Check,
 } from 'lucide-react';
-import { Language, TRANSLATIONS } from '../utils/translations';
+import { Language, LANGUAGE_OPTIONS, TRANSLATIONS } from '../utils/translations';
+import { YatraLogo } from './YatraLogo';
 
 interface NavbarProps {
   activeTab: 'explore' | 'itinerary' | 'routes' | 'budget' | 'checklists';
@@ -25,7 +24,7 @@ interface NavbarProps {
   onOpenWizard: () => void;
   onOpenEmergencyMode: () => void;
   lang: Language;
-  onToggleLang: () => void;
+  onChangeLang: (lang: Language) => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
   hasPlan: boolean;
@@ -37,203 +36,211 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenWizard,
   onOpenEmergencyMode,
   lang,
-  onToggleLang,
+  onChangeLang,
   darkMode,
   onToggleDarkMode,
-  hasPlan
+  hasPlan,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langDropdownRef = useRef<HTMLDivElement | null>(null);
   const t = TRANSLATIONS[lang];
+  const currentLangOption =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === lang) || LANGUAGE_OPTIONS[0];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(event.target as Node)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white dark:bg-[#0a1128] text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-stone-50/75 dark:bg-slate-950/70 backdrop-blur-2xl text-stone-800 dark:text-slate-100 border-b border-stone-300/50 dark:border-white/10 shadow-sm transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          
-          {/* Creative Yatra Logo & Brand */}
+          {/* Brand Logo */}
           <div className="flex items-center space-x-3">
-            <button 
+            <button
               onClick={() => setActiveTab('explore')}
-              className="flex items-center space-x-3 text-left group"
-              title="yatra — India Smart Travel & Stay Meta-Search"
+              className="text-left focus:outline-none"
+              title="yatra"
             >
-              {/* Creative Emblem Badge */}
-              <div className="relative flex items-center justify-center">
-                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-400 to-amber-500 opacity-20 blur-sm group-hover:opacity-70 transition duration-300" />
-                <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0052D4] via-[#4364F7] to-[#00c6ff] p-[2px] shadow-sm group-hover:shadow-md group-hover:scale-105 transition-all duration-300">
-                  <div className="w-full h-full rounded-[14px] bg-white dark:bg-[#0a1128] flex items-center justify-center overflow-hidden">
-                    <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="yatraGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#0052D4" />
-                          <stop offset="50%" stopColor="#00B4D8" />
-                          <stop offset="100%" stopColor="#FF5E36" />
-                        </linearGradient>
-                        <linearGradient id="sunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#F59E0B" />
-                          <stop offset="100%" stopColor="#EF4444" />
-                        </linearGradient>
-                      </defs>
-                      {/* Geometric Pin & Circuit Wave */}
-                      <path
-                        d="M20 6C14.477 6 10 10.477 10 16C10 23.2 20 34 20 34C20 34 30 23.2 30 16C30 10.477 25.523 6 20 6Z"
-                        fill="url(#yatraGlowGrad)"
-                        fillOpacity="0.14"
-                      />
-                      {/* Dynamic Compass / Flight Wings forming 'Y' */}
-                      <path
-                        d="M13 13.5L20 22.5L27 13.5"
-                        stroke="url(#yatraGlowGrad)"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M20 22.5V29"
-                        stroke="url(#yatraGlowGrad)"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                      />
-                      {/* Horizon Sun / Waypoint Star */}
-                      <circle cx="20" cy="11.5" r="2.8" fill="url(#sunGrad)" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Typographic Wordmark & Live Micro-Tag */}
-              <div className="flex flex-col">
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-2xl sm:text-3xl font-black tracking-tight select-none">
-                    <span className="bg-gradient-to-r from-[#0052D4] via-[#0084d1] to-[#007fad] bg-clip-text text-transparent">ya</span>
-                    <span className="text-[#f59e0b] relative">
-                      t
-                      <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400 blur-[0.5px]" />
-                    </span>
-                    <span className="bg-gradient-to-r from-[#ea580c] to-[#e11d48] bg-clip-text text-transparent">ra</span>
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500/10 to-orange-500/10 dark:from-amber-400/20 dark:to-orange-400/20 text-[#ea580c] dark:text-amber-300 text-[10px] font-black uppercase tracking-widest border border-amber-500/20">
-                    IN
-                  </span>
-                </div>
-                <div className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 -mt-0.5 flex items-center space-x-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                  <span>Travel Meta-Search</span>
-                </div>
-              </div>
+              <YatraLogo size="md" subtitle={t.tagline} />
             </button>
           </div>
 
-          {/* Desktop Navigation Links - Trivago Clean Style */}
+          {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
             <button
               onClick={() => setActiveTab('explore')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 activeTab === 'explore'
-                  ? 'bg-sky-50 dark:bg-[#007fad]/20 text-[#007fad] dark:text-sky-300 border border-[#007fad]/30 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-400/30'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? '36 राज्य व केंद्र शासित प्रदेश' : 'Stays & 36 States'}</span>
+              <span>{t.navExplore}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('itinerary')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all relative flex items-center space-x-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all relative flex items-center space-x-1.5 ${
                 activeTab === 'itinerary'
-                  ? 'bg-sky-50 dark:bg-[#007fad]/20 text-[#007fad] dark:text-sky-300 border border-[#007fad]/30 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-400/30'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? 'स्मार्ट यात्रा कार्यक्रम' : 'Smart Itinerary'}</span>
+              <span>{t.navItinerary}</span>
               {hasPlan && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block ml-1 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400 inline-block ml-1" />
               )}
             </button>
 
             <button
               onClick={() => setActiveTab('routes')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 activeTab === 'routes'
-                  ? 'bg-sky-50 dark:bg-[#007fad]/20 text-[#007fad] dark:text-sky-300 border border-[#007fad]/30 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-400/30'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
               }`}
             >
               <Route className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? 'मार्ग एवं मैप्स' : 'Routes & Maps'}</span>
+              <span>{t.navRoutes}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('budget')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 activeTab === 'budget'
-                  ? 'bg-sky-50 dark:bg-[#007fad]/20 text-[#007fad] dark:text-sky-300 border border-[#007fad]/30 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-400/30'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
               }`}
             >
               <IndianRupee className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? 'बजट एवं व्यय' : 'Budget & Fuel'}</span>
+              <span>{t.navBudget}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('checklists')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
                 activeTab === 'checklists'
-                  ? 'bg-sky-50 dark:bg-[#007fad]/20 text-[#007fad] dark:text-sky-300 border border-[#007fad]/30 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-400/30'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10'
               }`}
             >
               <FileCheck className="w-3.5 h-3.5" />
-              <span>{lang === 'hi' ? 'परमिट एवं पैकिंग' : 'Permits & Packing'}</span>
+              <span>{t.navChecklists}</span>
             </button>
           </nav>
 
-          {/* Right Action Icons & Trivago Controls */}
+          {/* Right Controls */}
           <div className="hidden sm:flex items-center space-x-2.5">
-            {/* Currency Pill */}
-            <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-              <span>INR</span>
-              <span className="text-slate-400">|</span>
-              <span className="text-[#007fad] font-black">₹</span>
+            <div className="px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800/80 border border-stone-300/60 dark:border-white/10 text-xs font-bold text-stone-700 dark:text-slate-300 flex items-center space-x-1">
+              <span>{t.currencyCode}</span>
+              <span className="text-stone-400">|</span>
+              <span className="text-sky-600 dark:text-sky-300 font-bold">₹</span>
             </div>
 
-            {/* Language Toggle */}
-            <button
-              onClick={onToggleLang}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center space-x-1.5"
-              title="Switch Language: English / हिन्दी"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#007fad]" />
-              <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
-            </button>
+            {/* 5-Language Selector Dropdown */}
+            <div className="relative" ref={langDropdownRef}>
+              <button
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                aria-expanded={langMenuOpen}
+                aria-haspopup="listbox"
+                className="px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-stone-300/60 dark:border-white/10 text-xs font-semibold text-stone-800 dark:text-slate-100 transition-colors flex items-center space-x-1.5"
+                title={t.switchLangTitle}
+              >
+                <Globe className="w-3.5 h-3.5 text-sky-500 dark:text-sky-300" />
+                <span>{currentLangOption.nativeName}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-stone-400 transition-transform ${
+                    langMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
 
-            {/* Dark Mode Toggle */}
+              {langMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Select display language"
+                  className="absolute right-0 mt-2 w-48 rounded-2xl bg-stone-50/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-stone-300/70 dark:border-white/15 shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                >
+                  {LANGUAGE_OPTIONS.map((option) => {
+                    const isSelected = option.code === lang;
+                    return (
+                      <button
+                        key={option.code}
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          onChangeLang(option.code);
+                          setLangMenuOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between transition-colors ${
+                          isSelected
+                            ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 font-bold'
+                            : 'text-stone-700 dark:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-white/10 font-medium'
+                        }`}
+                      >
+                        <div>
+                          <div>{option.nativeName}</div>
+                          <div className="text-[10px] text-stone-500 dark:text-slate-400 font-normal">
+                            {option.name}
+                          </div>
+                        </div>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-sky-400" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Theme Toggle */}
             <button
               onClick={onToggleDarkMode}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
-              title="Toggle Dark / Light Theme"
+              className="p-2 rounded-xl bg-white/70 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-stone-300/60 dark:border-white/10 text-stone-700 dark:text-slate-300 transition-colors"
+              title={t.toggleThemeTitle}
             >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-sky-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-stone-700" />
+              )}
             </button>
 
             {/* Emergency Mode Button */}
             <button
               onClick={onOpenEmergencyMode}
-              className="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/60 border border-red-200 dark:border-red-800 text-[#c0192d] text-xs font-extrabold flex items-center space-x-1.5 transition-all"
-              title="One-click access to SOS numbers and emergency services"
+              className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/18 border border-rose-400/25 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-center space-x-1.5 transition-all"
+              title={t.emergencyTitle}
             >
-              <ShieldAlert className="w-4 h-4 text-[#c0192d] animate-pulse" />
-              <span>SOS</span>
+              <ShieldAlert className="w-4 h-4" />
+              <span>{t.sosLabel}</span>
             </button>
 
-            {/* Plan Trip CTA Button (Trivago Blue) */}
+            {/* Plan Trip CTA Button */}
             <button
               onClick={onOpenWizard}
-              className="px-4 py-2 rounded-xl bg-[#007fad] hover:bg-[#00658a] text-white font-extrabold text-xs shadow-sm hover:shadow-md transition-all flex items-center space-x-1.5 active:scale-98"
+              className="px-4 py-2 rounded-xl bg-sky-600/90 hover:bg-sky-500/90 text-white border border-sky-400/30 font-semibold text-xs shadow-sm transition-all flex items-center space-x-1.5 active:scale-98"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <Sparkles className="w-3.5 h-3.5 text-sky-200" />
               <span>{t.planNewTrip}</span>
             </button>
           </div>
@@ -242,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex md:hidden items-center space-x-2">
             <button
               onClick={onOpenEmergencyMode}
-              className="p-2 rounded-xl bg-red-50 text-[#c0192d] border border-red-200"
+              className="p-2 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/30"
               title="SOS Emergency Mode"
             >
               <ShieldAlert className="w-4 h-4" />
@@ -250,65 +257,88 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+              className="p-2 rounded-xl bg-white/70 dark:bg-slate-800 text-stone-700 dark:text-slate-200 border border-stone-300/60 dark:border-white/10"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-
         </div>
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-200 dark:border-slate-800 space-y-2 animate-in fade-in">
+          <div className="md:hidden py-4 border-t border-stone-300/50 dark:border-white/10 space-y-2 animate-in fade-in">
             <button
-              onClick={() => { setActiveTab('explore'); setMobileMenuOpen(false); }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                setActiveTab('explore');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10"
             >
-              {lang === 'hi' ? '36 राज्य व केंद्र शासित प्रदेश' : '🏨 Stays & 36 States'}
+              {t.navExplore}
             </button>
             <button
-              onClick={() => { setActiveTab('itinerary'); setMobileMenuOpen(false); }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                setActiveTab('itinerary');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10"
             >
-              {lang === 'hi' ? 'स्मार्ट यात्रा कार्यक्रम' : '📅 Smart Itinerary'}
+              {t.navItinerary}
             </button>
             <button
-              onClick={() => { setActiveTab('routes'); setMobileMenuOpen(false); }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                setActiveTab('routes');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10"
             >
-              {lang === 'hi' ? '🗺️ मार्ग एवं मैप्स' : '🗺️ Routes & Maps'}
+              {t.navRoutes}
             </button>
             <button
-              onClick={() => { setActiveTab('budget'); setMobileMenuOpen(false); }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                setActiveTab('budget');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10"
             >
-              {lang === 'hi' ? 'बजट एवं ईंधन' : '💳 Budget & Fuel'}
+              {t.navBudget}
             </button>
             <button
-              onClick={() => { setActiveTab('checklists'); setMobileMenuOpen(false); }}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                setActiveTab('checklists');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10"
             >
-              {lang === 'hi' ? 'परमिट एवं पैकिंग' : '📋 Permits & Packing'}
+              {t.navChecklists}
             </button>
 
-            <div className="pt-2 flex items-center justify-between px-4 border-t border-slate-100 dark:border-slate-800">
-              <button
-                onClick={onToggleLang}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-[#007fad]"
-              >
-                {lang === 'en' ? '🇮🇳 हिन्दी में बदलें' : 'Switch to English'}
-              </button>
+            {/* Mobile 5-Language Pills */}
+            <div className="pt-2 px-4 border-t border-stone-300/40 dark:border-white/10 space-y-2.5">
+              <div className="flex flex-wrap gap-1.5">
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <button
+                    key={option.code}
+                    onClick={() => onChangeLang(option.code)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      lang === option.code
+                        ? 'bg-sky-600/90 text-white border border-sky-400/30'
+                        : 'bg-white/60 dark:bg-white/10 text-stone-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {option.nativeName}
+                  </button>
+                ))}
+              </div>
               <button
                 onClick={onOpenWizard}
-                className="px-4 py-2 rounded-xl bg-[#007fad] text-white text-xs font-black"
+                className="w-full px-4 py-2 rounded-xl bg-sky-600/90 hover:bg-sky-500/90 text-white text-xs font-semibold"
               >
                 {t.planNewTrip}
               </button>
             </div>
           </div>
         )}
-
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
 import { ALL_INDIA_REGIONS, IndiaRegion } from '../data/indiaRegions';
 import { YATRA_DESTINATIONS } from '../data/yatraDestinations';
 import { ActivityCategory, YatraDestination } from '../types/yatra';
+import { findLocalizedRegionIds } from './localizedRegions';
 
 /**
  * Major Indian city/landmark aliases -> State ID & coordinates [lat, lng]
@@ -226,8 +227,8 @@ export function findMatchingRegions(query: string): {
     return { regions: ALL_INDIA_REGIONS };
   }
 
-  // 1. Direct substring & alias matching
-  const matchedIds = new Set<string>();
+  // 1. Direct substring, alias & multilingual matching
+  const matchedIds = new Set<string>(findLocalizedRegionIds(query));
 
   for (const [alias, info] of Object.entries(INDIAN_PLACE_ALIASES)) {
     if (alias.includes(q) || q.includes(alias)) {

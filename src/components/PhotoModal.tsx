@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, MapPin, ExternalLink, Compass } from 'lucide-react';
+import { Language, TRANSLATIONS } from '../utils/translations';
 
 interface PhotoModalProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface PhotoModalProps {
   location: string;
   credit: string;
   coordinates?: [number, number];
+  lang: Language;
 }
 
 export const PhotoModal: React.FC<PhotoModalProps> = ({
@@ -18,9 +20,11 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   title,
   location,
   credit,
-  coordinates
+  coordinates,
+  lang
 }) => {
   if (!isOpen) return null;
+  const t = TRANSLATIONS[lang];
 
   const googleMapsUrl = coordinates 
     ? `https://www.google.com/maps/search/?api=1&query=${coordinates[0]},${coordinates[1]}`
@@ -61,7 +65,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             </div>
             <h3 className="text-xl font-extrabold tracking-tight">{title}</h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Original photograph attribution: <span className="text-slate-300 font-semibold">{credit}</span>
+              {t.photoAttribution}: <span className="text-slate-300 font-semibold">{credit}</span>
             </p>
           </div>
 
@@ -70,10 +74,10 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-xs flex items-center space-x-1.5 shadow-md shadow-teal-500/20 transition-all hover:scale-105"
+              className="px-4 py-2.5 rounded-xl bg-sky-600/90 hover:bg-sky-500/90 text-white font-semibold text-xs flex items-center space-x-1.5 shadow-md transition-all"
             >
               <Compass className="w-4 h-4" />
-              <span>Open in Google Maps</span>
+              <span>{t.openInGoogleMaps}</span>
               <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
             </a>
           </div>
